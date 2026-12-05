@@ -1,0 +1,223 @@
+Fri Dec  4 22:08:08 -05 2026
+DROP USER usr_etl_carga CASCADE
+          *
+ERROR at line 1:
+ORA-01918: user 'USR_ETL_CARGA' does not exist
+
+
+DROP USER usr_liquidaciones CASCADE
+          *
+ERROR at line 1:
+ORA-01918: user 'USR_LIQUIDACIONES' does not exist
+
+
+DROP USER usr_facturacion CASCADE
+          *
+ERROR at line 1:
+ORA-01918: user 'USR_FACTURACION' does not exist
+
+
+DROP USER usr_tesoreria CASCADE
+          *
+ERROR at line 1:
+ORA-01918: user 'USR_TESORERIA' does not exist
+
+
+DROP ROLE rol_etl_carga
+          *
+ERROR at line 1:
+ORA-01919: role 'ROL_ETL_CARGA' does not exist
+
+
+DROP ROLE rol_liquidaciones
+          *
+ERROR at line 1:
+ORA-01919: role 'ROL_LIQUIDACIONES' does not exist
+
+
+DROP ROLE rol_facturacion
+          *
+ERROR at line 1:
+ORA-01919: role 'ROL_FACTURACION' does not exist
+
+
+DROP ROLE rol_tesoreria
+          *
+ERROR at line 1:
+ORA-01919: role 'ROL_TESORERIA' does not exist
+
+
+DROP PROFILE perfil_finanzas CASCADE
+*
+ERROR at line 1:
+ORA-02380: profile PERFIL_FINANZAS does not exist
+
+
+
+Profile created.
+
+
+Role created.
+
+
+Grant succeeded.
+
+
+Grant succeeded.
+
+
+Grant succeeded.
+
+
+Grant succeeded.
+
+
+User created.
+
+
+Grant succeeded.
+
+
+Role created.
+
+
+Grant succeeded.
+
+
+Grant succeeded.
+
+
+Grant succeeded.
+
+
+Grant succeeded.
+
+
+Grant succeeded.
+
+
+Grant succeeded.
+
+
+Grant succeeded.
+
+
+Grant succeeded.
+
+
+User created.
+
+
+Grant succeeded.
+
+
+Role created.
+
+
+Grant succeeded.
+
+
+Grant succeeded.
+
+
+Grant succeeded.
+
+
+Grant succeeded.
+
+
+Grant succeeded.
+
+
+User created.
+
+
+Grant succeeded.
+
+
+Role created.
+
+
+Grant succeeded.
+
+
+Grant succeeded.
+
+
+Grant succeeded.
+
+
+Grant succeeded.
+
+
+Grant succeeded.
+
+
+User created.
+
+
+Grant succeeded.
+
+
+USERNAME	     ACCOUNT_STATUS		      PROFILE
+-------------------- -------------------------------- ----------------
+USR_ETL_CARGA	     OPEN			      PERFIL_FINANZAS
+USR_FACTURACION      OPEN			      PERFIL_FINANZAS
+USR_LIQUIDACIONES    OPEN			      PERFIL_FINANZAS
+USR_TESORERIA	     OPEN			      PERFIL_FINANZAS
+
+
+GRANTEE
+--------------------------------------------------------------------------------
+GRANTED_ROLE
+--------------------
+USR_ETL_CARGA
+ROL_ETL_CARGA
+
+USR_FACTURACION
+ROL_FACTURACION
+
+USR_LIQUIDACIONES
+ROL_LIQUIDACIONES
+
+
+GRANTEE
+--------------------------------------------------------------------------------
+GRANTED_ROLE
+--------------------
+USR_TESORERIA
+ROL_TESORERIA
+
+
+
+GRANTEE 	     TABLE_NAME 		    PRIVILEGE
+-------------------- ------------------------------ ----------
+ROL_ETL_CARGA	     EVENTO_FIN 		    INSERT
+ROL_ETL_CARGA	     EVENTO_FIN 		    SELECT
+ROL_ETL_CARGA	     ORGANIZADOR_FIN		    SELECT
+ROL_ETL_CARGA	     VENTAS_CONCILIADAS 	    INSERT
+ROL_ETL_CARGA	     VENTAS_CONCILIADAS 	    SELECT
+ROL_FACTURACION      COMPROBANTE_ELECTRONICO	    SELECT
+ROL_FACTURACION      LIQUIDACION_ORGANIZADOR	    SELECT
+ROL_FACTURACION      ORGANIZADOR_FIN		    SELECT
+ROL_FACTURACION      SP_EMITIR_COMPROBANTE	    EXECUTE
+ROL_LIQUIDACIONES    DEVOLUCION_VENTA		    SELECT
+ROL_LIQUIDACIONES    EVENTO_FIN 		    SELECT
+
+GRANTEE 	     TABLE_NAME 		    PRIVILEGE
+-------------------- ------------------------------ ----------
+ROL_LIQUIDACIONES    FN_CALCULAR_COMISION	    EXECUTE
+ROL_LIQUIDACIONES    LIQUIDACION_ORGANIZADOR	    SELECT
+ROL_LIQUIDACIONES    PLAN_COMISION		    SELECT
+ROL_LIQUIDACIONES    SP_GENERAR_LIQUIDACION	    EXECUTE
+ROL_LIQUIDACIONES    VENTAS_CONCILIADAS 	    SELECT
+ROL_TESORERIA	     CUENTA_BANCARIA		    SELECT
+ROL_TESORERIA	     LIQUIDACION_ORGANIZADOR	    SELECT
+ROL_TESORERIA	     PAGO_LIQUIDACION		    SELECT
+ROL_TESORERIA	     SP_REGISTRAR_PAGO_LIQUIDACION  EXECUTE
+
+20 rows selected.
+
+CODIGO_SALIDA=0
+Fri Dec  4 22:08:09 -05 2026
+[runner] duracion total: 0.6 s

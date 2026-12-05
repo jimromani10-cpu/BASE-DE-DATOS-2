@@ -1,0 +1,18 @@
+Fri Dec  4 22:12:15 -05 2026
+/opt/oracle/backup/rman:
+total 747M
+-rw-r----- 1 oracle oinstall  37M Dec  4 22:08 XE_20261204_015963rp_1_1_1
+-rw-r----- 1 oracle oinstall 413M Dec  4 22:09 XE_20261204_025963rs_2_1_1
+-rw-r----- 1 oracle oinstall 160M Dec  4 22:09 XE_20261204_035963sv_3_1_1
+-rw-r----- 1 oracle oinstall  98M Dec  4 22:09 XE_20261204_045963tf_4_1_1
+-rw-r----- 1 oracle oinstall 1.2M Dec  4 22:09 XE_20261204_055963tm_5_1_1
+-rw-r----- 1 oracle oinstall  37M Dec  4 22:10 XE_20261204_075963tp_7_1_1
+-rw-r----- 1 oracle oinstall 232K Dec  4 22:10 XE_20261204_085963ts_8_1_1
+-rw-r----- 1 oracle oinstall 152K Dec  4 22:10 XE_20261204_095963tv_9_1_1
+-rw-r----- 1 oracle oinstall 7.0K Dec  4 22:10 XE_20261204_0b5963u2_11_1_1
+-rw-r----- 1 oracle oinstall 1.1M Dec  4 22:09 cf_c-3062124562-20261204-00
+-rw-r----- 1 oracle oinstall 1.1M Dec  4 22:10 cf_c-3062124562-20261204-01
+747M	/opt/oracle/backup/rman
+CODIGO_SALIDA=0
+Fri Dec  4 22:12:15 -05 2026
+[runner] duracion total: 0.1 s

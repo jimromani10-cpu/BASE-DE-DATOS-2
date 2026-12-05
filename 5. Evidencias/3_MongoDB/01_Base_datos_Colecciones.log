@@ -1,0 +1,10 @@
+Fri Dec  4 22:13:08 -05 2026
+Colecciones creadas en eventope_nosql:
+  - eventos_catalogo  (validacion: SI)
+  - telemetria_puerta  (validacion: SI)
+  - resenas_evento  (validacion: SI)
+  - perfiles_asistente  (validacion: SI)
+Validacion OK -> documento rechazado: Document failed validation
+CODIGO_SALIDA=0
+Fri Dec  4 22:13:08 -05 2026
+[runner] duracion total: 0.5 s

@@ -1,0 +1,27 @@
+Fri Dec  4 22:28:01 -05 2026
+
+Warning: Using a password on the command line interface can be insecure.
+Recommendation: use the credentials file to securely provide the password.
+
+Warning: Timezone defined and 'pytz' module for timezone conversion not installed. Timestamps will be displayed in UTC timezone.
+
+
+ function_name          | argument_types                        | return_type                | language
+------------------------+---------------------------------------+----------------------------+----------
+   ff_latencia_promedio |        ['frozen<tuple<int, bigint>>'] |                     double |     java
+          fn_es_rechazo |                              ['text'] |                        int |     java
+ fn_precio_con_comision |                ['decimal', 'decimal'] |                    decimal |     java
+    sf_contar_resultado |            ['map<text, int>', 'text'] |             map<text, int> |     java
+   sf_latencia_acumular | ['frozen<tuple<int, bigint>>', 'int'] | frozen<tuple<int, bigint>> |     java
+
+(5 rows)
+
+ aggregate_name           | argument_types | state_type                 | final_func
+--------------------------+----------------+----------------------------+----------------------
+ uda_conteo_por_resultado |       ['text'] |             map<text, int> |                 null
+    uda_latencia_promedio |        ['int'] | frozen<tuple<int, bigint>> | ff_latencia_promedio
+
+(2 rows)
+CODIGO_SALIDA=0
+Fri Dec  4 22:28:06 -05 2026
+[runner] duracion total: 5.2 s

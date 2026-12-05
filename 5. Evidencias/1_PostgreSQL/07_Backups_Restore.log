@@ -1,0 +1,81 @@
+Fri Dec  4 10:05:24 PM -05 2026
+Timing is on.
+=== 1) Preparar carpeta de respaldos ===
+Fri Dec  4 10:05:24 PM -05 2026
+=== 2) Respaldo LOGICO con pg_dump (formato custom, compresion 6) ===
+pg_dump: dumping contents of table "eventope.transaccion_compra_lima"
+pg_dump: dumping contents of table "eventope.transaccion_compra_norte"
+pg_dump: dumping contents of table "eventope.transaccion_compra_sur"
+pg_dump: dumping contents of table "eventope.usuario"
+pg_dump: dumping contents of table "eventope.zona_entrada"
+8bb0c1f8f4ca4e40fcd22264d58fcc7191197e60f1dd3f9c7c14f1291245f26d  /backups/postgresql/eventope_full.dump
+total 48M
+-rw-r--r-- 1 root root 24M Dec  4 22:05 eventope_20261204_2205.dump
+-rw-r--r-- 1 root root 24M Dec  4 22:05 eventope_full.dump
+-rw-r--r-- 1 root root 105 Dec  4 22:05 eventope_full.sha256
+=== 3) Respaldo de objetos globales (roles y permisos) ===
+82 /backups/postgresql/globales.sql
+=== 4) Respaldo FISICO con pg_basebackup (usuario replicator) ===
+220128/220128 kB (100%), 1/1 tablespace                                         
+pg_basebackup: write-ahead log end point: 0/1E000100
+pg_basebackup: waiting for background process to finish streaming ...
+pg_basebackup: syncing data to disk ...
+pg_basebackup: renaming backup_manifest.tmp to backup_manifest
+pg_basebackup: base backup completed
+total 46M
+-rw------- 1 root root 187K Dec  4 22:05 backup_manifest
+-rw------- 1 root root  45M Dec  4 22:05 base.tar.gz
+-rw------- 1 root root  18K Dec  4 22:05 pg_wal.tar.gz
+=== 5) Verificacion de integridad del dump (lista de objetos) ===
+Tablas con datos en el dump: 16
+=== 6) PRUEBA DE RESTAURACION en una base nueva: eventope_restore ===
+DROP DATABASE IF EXISTS eventope_restore WITH (FORCE);
+psql:/tmp/s/07.sql:40: NOTICE:  database "eventope_restore" does not exist, skipping
+DROP DATABASE
+Time: 0.164 ms
+CREATE DATABASE eventope_restore TEMPLATE template0 ENCODING 'UTF8';
+CREATE DATABASE
+Time: 21.784 ms
+[OK] restauracion terminada
+=== 7) Comparacion de conteos: produccion vs restaurada ===
+SELECT 'PRODUCCION' AS origen,
+       (SELECT count(*) FROM eventope.usuario)               AS usuarios,
+       (SELECT count(*) FROM eventope.evento_cultural)       AS eventos,
+       (SELECT count(*) FROM eventope.transaccion_compra)    AS transacciones,
+       (SELECT count(*) FROM eventope.entrada_digital)       AS entradas,
+       (SELECT count(*) FROM eventope.control_acceso_puerta) AS accesos;
+   origen   | usuarios | eventos | transacciones | entradas | accesos 
+------------+----------+---------+---------------+----------+---------
+ PRODUCCION |   100401 |   50040 |        500402 |     1003 |  500403
+(1 row)
+
+Time: 44.818 ms
+You are now connected to database "eventope_restore" as user "postgres".
+SELECT 'RESTAURADA' AS origen,
+       (SELECT count(*) FROM eventope.usuario)               AS usuarios,
+       (SELECT count(*) FROM eventope.evento_cultural)       AS eventos,
+       (SELECT count(*) FROM eventope.transaccion_compra)    AS transacciones,
+       (SELECT count(*) FROM eventope.entrada_digital)       AS entradas,
+       (SELECT count(*) FROM eventope.control_acceso_puerta) AS accesos;
+   origen   | usuarios | eventos | transacciones | entradas | accesos 
+------------+----------+---------+---------------+----------+---------
+ RESTAURADA |   100401 |   50040 |        500402 |     1003 |  500403
+(1 row)
+
+Time: 32.226 ms
+SELECT tableoid::regclass AS fragmento, count(*) AS filas
+  FROM eventope.transaccion_compra GROUP BY 1 ORDER BY 1;
+             fragmento              | filas  
+------------------------------------+--------
+ eventope.transaccion_compra_centro | 125062
+ eventope.transaccion_compra_lima   | 125139
+ eventope.transaccion_compra_norte  | 125110
+ eventope.transaccion_compra_sur    | 125091
+(4 rows)
+
+Time: 20.812 ms
+You are now connected to database "eventope" as user "postgres".
+=== FIN: respaldo y restauracion verificados ===
+CODIGO_SALIDA=0
+Fri Dec  4 10:05:33 PM -05 2026
+[runner] duracion total: 9.4 s

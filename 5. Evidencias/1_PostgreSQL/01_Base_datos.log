@@ -1,0 +1,32 @@
+Fri Dec  4 10:04:54 PM -05 2026
+DROP DATABASE IF EXISTS eventope WITH (FORCE);
+psql:/tmp/s/01.sql:12: NOTICE:  database "eventope" does not exist, skipping
+DROP DATABASE
+CREATE DATABASE eventope
+  WITH ENCODING 'UTF8'
+       TEMPLATE template0;
+CREATE DATABASE
+COMMENT ON DATABASE eventope IS 'EventoPe - nucleo transaccional OLTP (ventas, QR y control de acceso)';
+COMMENT
+You are now connected to database "eventope" as user "postgres".
+CREATE SCHEMA IF NOT EXISTS eventope AUTHORIZATION postgres;
+CREATE SCHEMA
+COMMENT ON SCHEMA eventope IS 'Esquema principal de EventoPe';
+COMMENT
+CREATE EXTENSION IF NOT EXISTS pgcrypto WITH SCHEMA public;
+CREATE EXTENSION
+CREATE EXTENSION IF NOT EXISTS postgres_fdw WITH SCHEMA public;
+CREATE EXTENSION
+ALTER DATABASE eventope SET search_path TO eventope, public;
+ALTER DATABASE
+ALTER DATABASE eventope SET timezone TO 'America/Lima';
+ALTER DATABASE
+SELECT current_database() AS base_creada, version() AS version_motor;
+ base_creada |                                                    version_motor                                                     
+-------------+----------------------------------------------------------------------------------------------------------------------
+ eventope    | PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit
+(1 row)
+
+CODIGO_SALIDA=0
+Fri Dec  4 10:04:54 PM -05 2026
+[runner] duracion total: 0.2 s

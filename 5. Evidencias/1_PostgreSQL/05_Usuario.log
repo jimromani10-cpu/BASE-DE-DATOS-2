@@ -1,0 +1,129 @@
+Fri Dec  4 10:04:55 PM -05 2026
+SET search_path TO eventope, public;
+SET
+DO $$
+DECLARE r TEXT;
+BEGIN
+  FOREACH r IN ARRAY ARRAY['app_ventas','app_puerta','analista_bi','operador_backup',
+                           'rol_ventas','rol_puerta','rol_analitica','rol_backup'] LOOP
+    IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = r) THEN
+      EXECUTE format('DROP OWNED BY %I', r);
+      EXECUTE format('DROP ROLE %I', r);
+    END IF;
+  END LOOP;
+END $$;
+DO
+REVOKE ALL ON DATABASE eventope FROM PUBLIC;
+REVOKE
+REVOKE ALL ON SCHEMA eventope FROM PUBLIC;
+REVOKE
+CREATE ROLE rol_ventas NOLOGIN;
+CREATE ROLE
+GRANT CONNECT ON DATABASE eventope TO rol_ventas;
+GRANT
+GRANT USAGE ON SCHEMA eventope TO rol_ventas;
+GRANT
+GRANT SELECT ON region, organizador_evento, recinto, evento_cultural, zona_entrada TO rol_ventas;
+GRANT
+GRANT EXECUTE ON PROCEDURE sp_registrar_compra(BIGINT, INT, INT, VARCHAR, BIGINT) TO rol_ventas;
+GRANT
+GRANT EXECUTE ON FUNCTION  fn_resumen_ventas_evento(INT) TO rol_ventas;
+GRANT
+CREATE ROLE app_ventas LOGIN PASSWORD 'Ventas_2026' CONNECTION LIMIT 50;
+CREATE ROLE
+ALTER ROLE app_ventas SET search_path = eventope, public;
+ALTER ROLE
+GRANT rol_ventas TO app_ventas;
+GRANT ROLE
+CREATE ROLE rol_puerta NOLOGIN;
+CREATE ROLE
+GRANT CONNECT ON DATABASE eventope TO rol_puerta;
+GRANT
+GRANT USAGE ON SCHEMA eventope TO rol_puerta;
+GRANT
+GRANT SELECT ON evento_cultural, zona_entrada TO rol_puerta;
+GRANT
+GRANT SELECT (id_entrada, id_zona, estado) ON entrada_digital TO rol_puerta;
+GRANT
+GRANT EXECUTE ON PROCEDURE sp_registrar_acceso(UUID, INT, VARCHAR, VARCHAR, BOOLEAN, VARCHAR) TO rol_puerta;
+GRANT
+CREATE ROLE app_puerta LOGIN PASSWORD 'Puerta_2026' CONNECTION LIMIT 100;
+CREATE ROLE
+ALTER ROLE app_puerta SET search_path = eventope, public;
+ALTER ROLE
+GRANT rol_puerta TO app_puerta;
+GRANT ROLE
+CREATE ROLE rol_analitica NOLOGIN;
+CREATE ROLE
+GRANT CONNECT ON DATABASE eventope TO rol_analitica;
+GRANT
+GRANT USAGE ON SCHEMA eventope TO rol_analitica;
+GRANT
+GRANT SELECT ON region, organizador_evento, recinto, evento_cultural, zona_entrada,
+                transaccion_compra, control_acceso_puerta TO rol_analitica;
+GRANT
+GRANT SELECT (id_usuario, fecha_nacimiento, nse, id_region, fecha_registro) ON usuario TO rol_analitica;
+GRANT
+GRANT EXECUTE ON FUNCTION fn_resumen_ventas_evento(INT) TO rol_analitica;
+GRANT
+CREATE ROLE analista_bi LOGIN PASSWORD 'Analista_2026' CONNECTION LIMIT 5;
+CREATE ROLE
+ALTER ROLE analista_bi SET search_path = eventope, public;
+ALTER ROLE
+ALTER ROLE analista_bi SET default_transaction_read_only = on;
+ALTER ROLE
+ALTER ROLE analista_bi SET statement_timeout = '60s';
+ALTER ROLE
+GRANT rol_analitica TO analista_bi;
+GRANT ROLE
+CREATE ROLE rol_backup NOLOGIN;
+CREATE ROLE
+GRANT CONNECT ON DATABASE eventope TO rol_backup;
+GRANT
+GRANT pg_read_all_data TO rol_backup;
+GRANT ROLE
+CREATE ROLE operador_backup LOGIN REPLICATION PASSWORD 'Backup_2026' CONNECTION LIMIT 3;
+CREATE ROLE
+GRANT rol_backup TO operador_backup;
+GRANT ROLE
+SELECT r.rolname AS usuario, r.rolcanlogin AS login, r.rolreplication AS replicacion,
+       r.rolconnlimit AS limite_conexiones,
+       ARRAY(SELECT b.rolname FROM pg_auth_members m JOIN pg_roles b ON b.oid = m.roleid
+              WHERE m.member = r.oid) AS roles_asignados
+  FROM pg_roles r
+ WHERE r.rolname IN ('app_ventas','app_puerta','analista_bi','operador_backup')
+ ORDER BY 1;
+     usuario     | login | replicacion | limite_conexiones | roles_asignados 
+-----------------+-------+-------------+-------------------+-----------------
+ analista_bi     | t     | f           |                 5 | {rol_analitica}
+ app_puerta      | t     | f           |               100 | {rol_puerta}
+ app_ventas      | t     | f           |                50 | {rol_ventas}
+ operador_backup | t     | t           |                 3 | {rol_backup}
+(4 rows)
+
+SELECT grantee, table_name, string_agg(privilege_type, ', ' ORDER BY privilege_type) AS privilegios
+  FROM information_schema.role_table_grants
+ WHERE table_schema = 'eventope' AND grantee LIKE 'rol_%'
+ GROUP BY grantee, table_name
+ ORDER BY grantee, table_name;
+    grantee    |      table_name       | privilegios 
+---------------+-----------------------+-------------
+ rol_analitica | control_acceso_puerta | SELECT
+ rol_analitica | evento_cultural       | SELECT
+ rol_analitica | organizador_evento    | SELECT
+ rol_analitica | recinto               | SELECT
+ rol_analitica | region                | SELECT
+ rol_analitica | transaccion_compra    | SELECT
+ rol_analitica | zona_entrada          | SELECT
+ rol_puerta    | evento_cultural       | SELECT
+ rol_puerta    | zona_entrada          | SELECT
+ rol_ventas    | evento_cultural       | SELECT
+ rol_ventas    | organizador_evento    | SELECT
+ rol_ventas    | recinto               | SELECT
+ rol_ventas    | region                | SELECT
+ rol_ventas    | zona_entrada          | SELECT
+(14 rows)
+
+CODIGO_SALIDA=0
+Fri Dec  4 10:04:55 PM -05 2026
+[runner] duracion total: 0.2 s

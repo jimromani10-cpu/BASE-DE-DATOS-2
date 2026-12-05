@@ -1,0 +1,33 @@
+﻿=== 1) Nueva compra en PostgreSQL (primario) con sp_registrar_compra ===
+ p_id_transaccion 
+------------------
+           500404
+(1 row)
+
+=== 2) Ejecucion del ETL (carga incremental) ===
+Eventos verificados en evento_fin: 2540
+Marca de agua inicial: id_transaccion > 400
+Ventas cargadas: 25383 | rechazadas (duplicadas/invalidas): 0
+Cargadas en esta ejecucion, por fragmento (macro_region):
+  fragmento CENTRO_ORIENTE  ventas=90     monto=41000.00
+  fragmento LIMA            ventas=8446   monto=2547500.00
+  fragmento NORTE           ventas=8423   monto=2538700.00
+  fragmento SUR             ventas=8424   monto=2528570.00
+Total en ventas_conciliadas por fragmento (incluye datos de prueba de Oracle):
+  CENTRO_ORIENTE  filas=75180
+  LIMA            filas=83566
+  NORTE           filas=83523
+  SUR             filas=83514
+Duracion: 1.12 s
+=== 3) Segunda ejecucion: no debe cargar nada nuevo (marca de agua) ===
+Eventos verificados en evento_fin: 2540
+Marca de agua inicial: id_transaccion > 500404
+Ventas cargadas: 0 | rechazadas (duplicadas/invalidas): 0
+Cargadas en esta ejecucion, por fragmento (macro_region):
+  (ninguna: no hay ventas nuevas despues de la marca de agua)
+Total en ventas_conciliadas por fragmento (incluye datos de prueba de Oracle):
+  CENTRO_ORIENTE  filas=75180
+  LIMA            filas=83566
+  NORTE           filas=83523
+  SUR             filas=83514
+Duracion: 0.12 s

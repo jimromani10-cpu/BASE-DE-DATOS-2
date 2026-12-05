@@ -1,0 +1,117 @@
+12/04/2026 22:29:54
+
+=== 1) Topologia: 2 datacenters, 1 nodo cada uno ===
+Datacenter: dc_lima
+===================
+Status=Up/Down
+|/ State=Normal/Leaving/Joining/Moving
+--  Address     Load       Tokens  Owns (effective)  Host ID                               Rack 
+UN  172.20.0.2  32.67 MiB  16      100.0%            b81fd232-80f1-4511-aa29-e407c91e9611  rack1
+
+Datacenter: dc_regiones
+=======================
+Status=Up/Down
+|/ State=Normal/Leaving/Joining/Moving
+--  Address     Load       Tokens  Owns (effective)  Host ID                               Rack 
+UN  172.20.0.3  32.57 MiB  16      100.0%            f6479b09-ae0d-4e25-b32d-ac9a96aa9195  rack1
+
+Cluster Information:
+	Name: EventoPeCluster
+	Snitch: org.apache.cassandra.locator.GossipingPropertyFileSnitch
+	DynamicEndPointSnitch: enabled
+	Partitioner: org.apache.cassandra.dht.Murmur3Partitioner
+	Schema versions:
+		496ad745-d35d-36f9-93f6-bb8d623cd240: [172.20.0.2, 172.20.0.3]
+
+Stats for all nodes:
+	Live: 2
+	Joining: 0
+	Moving: 0
+	Leaving: 0
+	Unreachable: 0
+
+Data Centers: 
+	dc_lima #Nodes: 1 #Down: 0
+	dc_regiones #Nodes: 1 #Down: 0
+
+Database versions:
+	4.1.12: [172.20.0.2:7000, 172.20.0.3:7000]
+
+Keyspaces:
+	system_traces -> Replication class: SimpleStrategy {replication_factor=2}
+	system_distributed -> Replication class: SimpleStrategy {replication_factor=3}
+	system_auth -> Replication class: NetworkTopologyStrategy {dc_lima=1, dc_regiones=1}
+	eventope_ks -> Replication class: NetworkTopologyStrategy {dc_lima=1, dc_regiones=1}
+	eventope_restore -> Replication class: NetworkTopologyStrategy {dc_lima=1, dc_regiones=1}
+	system_schema -> Replication class: LocalStrategy {}
+	system -> Replication class: LocalStrategy {}
+ keyspace_name | replication
+---------------+-------------------------------------------------------------------------------------------------------
+   eventope_ks | {'class': 'org.apache.cassandra.locator.NetworkTopologyStrategy', 'dc_lima': '1', 'dc_regiones': '1'}
+   system_auth | {'class': 'org.apache.cassandra.locator.NetworkTopologyStrategy', 'dc_lima': '1', 'dc_regiones': '1'}
+(2 rows)
+
+=== 2) Ubicacion de una particion (evento 1, dia 2026-12-15) ===
+Cada DC guarda 1 replica => la particion vive en ambos nodos:
+172.20.0.3
+172.20.0.2
+
+=== 3) Escritura en dc_lima (LOCAL_ONE) y lectura inmediata en dc_regiones ===
+Consistency level set to LOCAL_ONE.
+Filas visibles en cass2 (dc_regiones): 1   tiempo escritura+lectura: 1020 ms
+
+=== 4) Falla del datacenter dc_regiones (se detiene cass2) ===
+Datacenter: dc_lima
+===================
+Status=Up/Down
+|/ State=Normal/Leaving/Joining/Moving
+--  Address     Load       Tokens  Owns (effective)  Host ID                               Rack 
+UN  172.20.0.2  32.67 MiB  16      100.0%            b81fd232-80f1-4511-aa29-e407c91e9611  rack1
+
+Datacenter: dc_regiones
+=======================
+Status=Up/Down
+|/ State=Normal/Leaving/Joining/Moving
+--  Address     Load       Tokens  Owns (effective)  Host ID                               Rack 
+DN  172.20.0.3  32.57 MiB  16      100.0%            f6479b09-ae0d-4e25-b32d-ac9a96aa9195  rack1
+
+-- 4.1 Escritura LOCAL_ONE en dc_lima: DEBE FUNCIONAR (alta disponibilidad)
+Consistency level set to LOCAL_ONE.
+Consistency level set to LOCAL_ONE.
+Consistency level set to LOCAL_ONE.
+Consistency level set to LOCAL_ONE.
+Consistency level set to LOCAL_ONE.
+Filas en cass1 con cass2 caido: 6
+-- 4.2 Escritura EACH_QUORUM (exige ambos DC): DEBE FALLAR (Unavailable)
+<stdin>:1:NoHostAvailable: ('Unable to complete the operation against any hosts', {<Host: 127.0.0.1:9042 dc_lima>: Unavailable('Error from server: code=1000 [Unavailable exception] message="Cannot achieve consistency level EACH_QUORUM in DC dc_regiones" info={\'consistency\': \'EACH_QUORUM\', \'required_replicas\': 1, \'alive_replicas\': 0}')})
+Consistency level set to EACH_QUORUM.
+-- 4.3 Hints guardados en cass1 para entregarlos a cass2 (hinted handoff)
+Hinted handoff is running
+total 0
+
+=== 5) Recuperacion: se reinicia cass2 y recibe los hints ===
+Datacenter: dc_lima
+===================
+Status=Up/Down
+|/ State=Normal/Leaving/Joining/Moving
+--  Address     Load       Tokens  Owns (effective)  Host ID                               Rack 
+UN  172.20.0.2  33.82 MiB  16      100.0%            b81fd232-80f1-4511-aa29-e407c91e9611  rack1
+
+Datacenter: dc_regiones
+=======================
+Status=Up/Down
+|/ State=Normal/Leaving/Joining/Moving
+--  Address     Load       Tokens  Owns (effective)  Host ID                               Rack 
+UN  172.20.0.3  33.86 MiB  16      100.0%            f6479b09-ae0d-4e25-b32d-ac9a96aa9195  rack1
+
+Filas en cass2 tras la reconexion: 6  (esperado 6 = 1 + 5 escritas con el nodo caido)
+-- Reparacion anti-entropia (garantiza consistencia aunque un hint se pierda)
+[2026-12-04 22:30:56,353] Repair command #3 finished in 0 seconds
+[2026-12-04 22:30:56,355] condition satisfied queried for parent session status and discovered repair completed.
+[2026-12-04 22:30:56,356] Repair completed successfully
+Filas en cass2 tras repair: 6
+
+=== 6) Limpieza de las filas de prueba ===
+Consistency level set to ALL.
+12/04/2026 22:30:57
+=== FIN: replicacion asincronica multi-DC verificada ===

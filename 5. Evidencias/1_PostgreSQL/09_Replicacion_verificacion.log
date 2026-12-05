@@ -1,0 +1,66 @@
+Fri Dec  4 10:05:21 PM -05 2026
+SET search_path TO eventope, public;
+SET
+=== Estado de las replicas vistas desde el primario (sync_state = async) ===
+SELECT application_name, client_addr, state, sync_state,
+       sent_lsn, replay_lsn, replay_lag
+  FROM pg_stat_replication ORDER BY application_name;
+ application_name | client_addr |   state   | sync_state |  sent_lsn  | replay_lsn |   replay_lag    
+------------------+-------------+-----------+------------+------------+------------+-----------------
+ replica1         | 172.18.0.6  | streaming | async      | 0/1DD5E520 | 0/1DD5E520 | 00:00:00.00419
+ replica2         | 172.18.0.5  | streaming | async      | 0/1DD5E520 | 0/1DD5E520 | 00:00:00.003507
+
+SELECT slot_name, slot_type, active FROM pg_replication_slots ORDER BY 1;
+   slot_name   | slot_type | active 
+---------------+-----------+--------
+ slot_replica1 | physical  | t
+ slot_replica2 | physical  | t
+
+=== Las replicas estan en modo recuperacion (solo lectura) ===
+   nodo   | es_replica 
+----------+------------
+ replica1 | t
+(1 row)
+
+   nodo   | es_replica 
+----------+------------
+ replica2 | t
+(1 row)
+
+=== 1) Escritura en el primario ===
+INSERT INTO usuario (nombres, apellidos, nro_doc, email, fecha_nacimiento, nse, id_region)
+VALUES ('Prueba', 'Replicacion', '99999999', 'replica.prueba@correo.eventope.test', '2000-01-01', 'B', 1)
+ON CONFLICT DO NOTHING;
+INSERT 0 1
+SELECT now() AS hora_escritura_primario;
+    hora_escritura_primario    
+-------------------------------
+ 2026-12-04 22:05:21.861985-05
+
+=== 2) Lectura en las replicas (el dato llega en milisegundos) ===
+ id_usuario | nombres |                email                
+------------+---------+-------------------------------------
+     100401 | Prueba  | replica.prueba@correo.eventope.test
+(1 row)
+
+ id_usuario | nombres |                email                
+------------+---------+-------------------------------------
+     100401 | Prueba  | replica.prueba@correo.eventope.test
+(1 row)
+
+=== 3) Intento de escritura en la replica (debe fallar: read-only) ===
+ERROR:  cannot execute DELETE in a read-only transaction
+=== 4) Retardo de replicacion medido en cada replica ===
+ retardo_replica1 
+------------------
+ 00:00:01.126072
+(1 row)
+
+ retardo_replica2 
+------------------
+ 00:00:01.152425
+(1 row)
+
+CODIGO_SALIDA=0
+Fri Dec  4 10:05:23 PM -05 2026
+[runner] duracion total: 1.4 s

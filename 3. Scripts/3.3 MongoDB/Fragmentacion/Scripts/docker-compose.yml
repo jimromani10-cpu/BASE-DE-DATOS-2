@@ -1,0 +1,46 @@
+# =====================================================================
+# EventoPe | MongoDB 7.0 - Cluster FRAGMENTADO (sharding por zonas)
+#   cfg1           : servidor de configuracion (replica set cfgrs)
+#   shard-lima     : fragmento ZONA_LIMA      (replica set rs_lima)
+#   shard-regiones : fragmento ZONA_REGIONES  (replica set rs_regiones)
+#   mongos         : enrutador de consultas    -> localhost:27030
+# Laboratorio sin autenticacion (red interna de Docker).
+# Uso: docker compose up -d  y luego "1. Iniciar_Sharding.js"
+# =====================================================================
+name: eventope-mongo-sharding
+
+services:
+  cfg1:
+    image: mongo:7.0
+    container_name: cfg1
+    hostname: cfg1
+    command: ["mongod", "--configsvr", "--replSet", "cfgrs", "--port", "27017", "--bind_ip_all"]
+    volumes: ["cfg1data:/data/configdb"]
+
+  shard-lima:
+    image: mongo:7.0
+    container_name: shard-lima
+    hostname: shard-lima
+    command: ["mongod", "--shardsvr", "--replSet", "rs_lima", "--port", "27017", "--bind_ip_all"]
+    volumes: ["shardlimadata:/data/db"]
+
+  shard-regiones:
+    image: mongo:7.0
+    container_name: shard-regiones
+    hostname: shard-regiones
+    command: ["mongod", "--shardsvr", "--replSet", "rs_regiones", "--port", "27017", "--bind_ip_all"]
+    volumes: ["shardregdata:/data/db"]
+
+  mongos:
+    image: mongo:7.0
+    container_name: mongos
+    hostname: mongos
+    restart: unless-stopped
+    depends_on: [cfg1, shard-lima, shard-regiones]
+    command: ["mongos", "--configdb", "cfgrs/cfg1:27017", "--port", "27017", "--bind_ip_all"]
+    ports: ["27030:27017"]
+
+volumes:
+  cfg1data: {}
+  shardlimadata: {}
+  shardregdata: {}

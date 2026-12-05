@@ -1,0 +1,40 @@
+Fri Dec  4 22:08:08 -05 2026
+
+Function created.
+
+
+Procedure created.
+
+
+Procedure created.
+
+
+Procedure created.
+
+
+OBJECT_NAME
+--------------------------------------------------------------------------------
+OBJECT_TYPE		STATUS
+----------------------- -------
+FN_CALCULAR_COMISION
+FUNCTION		VALID
+
+SP_EMITIR_COMPROBANTE
+PROCEDURE		VALID
+
+SP_GENERAR_LIQUIDACION
+PROCEDURE		VALID
+
+
+OBJECT_NAME
+--------------------------------------------------------------------------------
+OBJECT_TYPE		STATUS
+----------------------- -------
+SP_REGISTRAR_PAGO_LIQUIDACION
+PROCEDURE		VALID
+
+
+No errors.
+CODIGO_SALIDA=0
+Fri Dec  4 22:08:08 -05 2026
+[runner] duracion total: 0.3 s

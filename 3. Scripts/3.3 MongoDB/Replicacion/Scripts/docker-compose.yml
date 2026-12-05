@@ -1,0 +1,49 @@
+# =====================================================================
+# EventoPe | MongoDB 7.0 - Replica set rs0 (replicacion ASINCRONICA)
+#   mongo1 -> localhost:27017  (prioridad 2: primario preferido)
+#   mongo2 -> localhost:27018  (secundario)
+#   mongo3 -> localhost:27019  (secundario)
+# Autenticacion interna con keyFile (se genera al arrancar cada nodo).
+# Uso:  docker compose up -d   y luego ejecutar "1. Iniciar_ReplicaSet.js"
+#       docker exec mongo1 mongosh --quiet /tmp/s/r1.js
+# =====================================================================
+name: eventope-mongodb
+
+x-mongo-node: &mongo-node
+  image: mongo:7.0
+  restart: unless-stopped
+  environment:
+    TZ: America/Lima
+  entrypoint:
+    - bash
+    - -c
+    - |
+      echo "EventoPeKeyFileReplicaSetBD2Laboratorio2026" > /data/keyfile
+      chmod 400 /data/keyfile
+      chown 999:999 /data/keyfile
+      exec docker-entrypoint.sh mongod --replSet rs0 --bind_ip_all --port 27017 --keyFile /data/keyfile
+
+services:
+  mongo1:
+    <<: *mongo-node
+    container_name: mongo1
+    hostname: mongo1
+    ports: ["27017:27017"]
+    volumes: ["mongo1data:/data/db"]
+  mongo2:
+    <<: *mongo-node
+    container_name: mongo2
+    hostname: mongo2
+    ports: ["27018:27017"]
+    volumes: ["mongo2data:/data/db"]
+  mongo3:
+    <<: *mongo-node
+    container_name: mongo3
+    hostname: mongo3
+    ports: ["27019:27017"]
+    volumes: ["mongo3data:/data/db"]
+
+volumes:
+  mongo1data: {}
+  mongo2data: {}
+  mongo3data: {}

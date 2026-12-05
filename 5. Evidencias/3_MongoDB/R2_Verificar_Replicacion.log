@@ -1,0 +1,30 @@
+Fri Dec  4 22:13:28 -05 2026
+=== 1) Configuracion del replica set ===
+Nombre: rs0 | version: 1 | nodos: 3
+  mongo1:27017  prioridad=2  votos=1
+  mongo2:27017  prioridad=1  votos=1
+  mongo3:27017  prioridad=1  votos=1
+
+=== 2) Estado de cada nodo (rs.status) ===
+  mongo1:27017  PRIMARY    salud=1  optime=2026-12-05T03:13:28.000Z  sincroniza_desde=-
+  mongo2:27017  SECONDARY  salud=1  optime=2026-12-05T03:13:26.000Z  sincroniza_desde=mongo1:27017
+  mongo3:27017  SECONDARY  salud=1  optime=2026-12-05T03:13:26.000Z  sincroniza_desde=mongo1:27017
+
+=== 3) Oplog del primario y retraso de los secundarios ===
+
+=== 4) Prueba: escritura en el PRIMARIO con w:1 (confirmacion asincronica) ===
+Escrito en el primario en 10 ms con w:1 (no espera a los secundarios)
+
+=== 5) Lectura directa en cada SECUNDARIO hasta ver el documento ===
+  mongo2:27017: documento replicado, visible tras ~1 ms
+  mongo2:27017: documentos en eventos_catalogo = 50400
+  mongo2:27017: escritura RECHAZADA en secundario (esperado) -> not primary
+  mongo3:27017: documento replicado, visible tras ~2 ms
+  mongo3:27017: documentos en eventos_catalogo = 50400
+  mongo3:27017: escritura RECHAZADA en secundario (esperado) -> not primary
+
+=== 6) Escritura con w:"majority" (espera confirmacion de 2 de 3 nodos) ===
+Confirmado por la mayoria en 4 ms
+CODIGO_SALIDA=0
+Fri Dec  4 22:13:29 -05 2026
+[runner] duracion total: 0.6 s

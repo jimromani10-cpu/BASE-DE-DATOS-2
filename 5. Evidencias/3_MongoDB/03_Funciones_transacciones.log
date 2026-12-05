@@ -1,0 +1,171 @@
+Fri Dec  4 22:13:21 -05 2026
+Funciones definidas: registrarResena, recomendarEventos, registrarLecturaPuerta, reporteAforoEvento
+Vistas creadas: v_eventos_proximos, v_rechazos_por_puerta
+
+=== Integrante 1: registrarResena(45, 7, 5, ...) ===
+{
+  id_evento: 45,
+  nuevo_promedio: 5,
+  total_resenas: 3,
+  verificada: false
+}
+--- Caso de error: la misma resena otra vez ---
+ERROR esperado: El usuario 7 ya califico el evento 45
+--- Caso de error: calificacion 9 ---
+ERROR esperado: Calificacion fuera de rango (1 a 5)
+
+=== Integrante 2: recomendarEventos(10, 5) ===
+[
+  {
+    nombre: 'Festival Rock 1',
+    categoria: 'CONCIERTO',
+    misma_region: 1,
+    precio_desde: 80,
+    id_evento: 1,
+    region: 'Lima',
+    inicio: ISODate('2026-12-16T01:00:00.000Z'),
+    rating: 0
+  },
+  {
+    nombre: 'Gran Concierto 3',
+    categoria: 'CONCIERTO',
+    misma_region: 1,
+    precio_desde: 100,
+    id_evento: 3,
+    region: 'Callao',
+    inicio: ISODate('2026-12-22T01:00:00.000Z'),
+    rating: 0
+  },
+  {
+    nombre: 'Festival Andino 13',
+    categoria: 'FESTIVAL',
+    misma_region: 1,
+    precio_desde: 100,
+    id_evento: 13,
+    region: 'Lima',
+    inicio: ISODate('2027-01-21T01:00:00.000Z'),
+    rating: 0
+  },
+  {
+    nombre: 'Festival Rock 25',
+    categoria: 'CONCIERTO',
+    misma_region: 1,
+    precio_desde: 70,
+    id_evento: 25,
+    region: 'Lima',
+    inicio: ISODate('2027-02-26T01:00:00.000Z'),
+    rating: 0
+  },
+  {
+    nombre: 'Gran Concierto 27',
+    categoria: 'CONCIERTO',
+    misma_region: 1,
+    precio_desde: 90,
+    id_evento: 27,
+    region: 'Callao',
+    inicio: ISODate('2027-03-04T01:00:00.000Z'),
+    rating: 0
+  }
+]
+
+=== Integrante 3: registrarLecturaPuerta (VALIDO y luego DUPLICADO) ===
+{
+  id_entrada: 'PRUEBA-ENTRADA-0001',
+  resultado: 'VALIDO',
+  puerta_anterior: null
+}
+{
+  id_entrada: 'PRUEBA-ENTRADA-0001',
+  resultado: 'DUPLICADO',
+  puerta_anterior: 'P-1'
+}
+{
+  id_entrada: 'PRUEBA-ENTRADA-0002',
+  resultado: 'QR_VENCIDO',
+  puerta_anterior: null
+}
+
+=== Integrante 4: reporteAforoEvento(1) ===
+{
+  evento: 'Festival Rock 1',
+  aforo: 12000,
+  ingresos_totales: 40011,
+  pct_aforo: 333.43,
+  puertas: [
+    {
+      _id: 'P-1',
+      ingresos: 13337,
+      rechazos: 3333,
+      latencia_prom_ms: 117.99202159568087
+    },
+    {
+      _id: 'P-2',
+      ingresos: 13338,
+      rechazos: 3334,
+      latencia_prom_ms: 117.99754078694818
+    },
+    {
+      _id: 'P-3',
+      ingresos: 13336,
+      rechazos: 3335,
+      latencia_prom_ms: 117.98590366504709
+    }
+  ]
+}
+
+=== Vista v_eventos_proximos (5 primeros) ===
+[
+  {
+    _id: 1,
+    nombre: 'Festival Rock 1',
+    categoria: 'CONCIERTO',
+    inicio: ISODate('2026-12-16T01:00:00.000Z'),
+    region: 'Lima',
+    macro_region: 'LIMA',
+    precio_desde: 80,
+    rating: 0
+  },
+  {
+    _id: 2,
+    nombre: 'Noche de Teatro 2',
+    categoria: 'TEATRO',
+    inicio: ISODate('2026-12-19T01:00:00.000Z'),
+    region: 'Lima',
+    macro_region: 'LIMA',
+    precio_desde: 90,
+    rating: 0
+  },
+  {
+    _id: 3,
+    nombre: 'Gran Concierto 3',
+    categoria: 'CONCIERTO',
+    inicio: ISODate('2026-12-22T01:00:00.000Z'),
+    region: 'Callao',
+    macro_region: 'LIMA',
+    precio_desde: 100,
+    rating: 0
+  },
+  {
+    _id: 4,
+    nombre: 'Feria Cultural 4',
+    categoria: 'CULTURAL',
+    inicio: ISODate('2026-12-25T01:00:00.000Z'),
+    region: 'La Libertad',
+    macro_region: 'NORTE',
+    precio_desde: 110,
+    rating: 0
+  },
+  {
+    _id: 5,
+    nombre: 'Festival Andino 5',
+    categoria: 'FESTIVAL',
+    inicio: ISODate('2026-12-28T01:00:00.000Z'),
+    region: 'Piura',
+    macro_region: 'NORTE',
+    precio_desde: 70,
+    rating: 0
+  }
+]
+CODIGO_SALIDA=0
+Fri Dec  4 22:13:22 -05 2026
+[runner] duracion total: 0.9 s

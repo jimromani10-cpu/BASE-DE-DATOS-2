@@ -1,0 +1,65 @@
+# =====================================================================
+# EventoPe | Apache Cassandra 4.1 - cluster de 2 nodos en 2 datacenters
+#   cass1 : datacenter dc_lima      (semilla) -> localhost:9042
+#   cass2 : datacenter dc_regiones            -> localhost:9043
+# Replicacion multi-datacenter ASINCRONICA (NetworkTopologyStrategy).
+# Se activan: PasswordAuthenticator, CassandraAuthorizer y UDF en Java.
+# Uso: docker compose up -d   (cass2 arranca cuando cass1 esta sano, ~2 min)
+# =====================================================================
+name: eventope-cassandra
+
+x-cass-node: &cass-node
+  image: cassandra:4.1
+  restart: unless-stopped
+  entrypoint:
+    - bash
+    - -c
+    - |
+      sed -i -E 's/^authenticator:.*/authenticator: PasswordAuthenticator/; s/^authorizer:.*/authorizer: CassandraAuthorizer/; s/^(enable_user_defined_functions|user_defined_functions_enabled):.*/\1: true/' /etc/cassandra/cassandra.yaml
+      grep -E '^(authenticator|authorizer|enable_user_defined_functions|user_defined_functions_enabled):' /etc/cassandra/cassandra.yaml
+      exec docker-entrypoint.sh cassandra -f
+  healthcheck:
+    test: ["CMD-SHELL", "nodetool status | grep -E '^UN' || exit 1"]
+    interval: 20s
+    timeout: 10s
+    retries: 30
+
+services:
+  cass1:
+    <<: *cass-node
+    container_name: cass1
+    hostname: cass1
+    environment:
+      CASSANDRA_CLUSTER_NAME: EventoPeCluster
+      CASSANDRA_SEEDS: cass1
+      CASSANDRA_DC: dc_lima
+      CASSANDRA_RACK: rack1
+      CASSANDRA_ENDPOINT_SNITCH: GossipingPropertyFileSnitch
+      MAX_HEAP_SIZE: 768M
+      HEAP_NEWSIZE: 128M
+      TZ: America/Lima
+    ports: ["9042:9042"]
+    volumes: ["cass1data:/var/lib/cassandra"]
+
+  cass2:
+    <<: *cass-node
+    container_name: cass2
+    hostname: cass2
+    depends_on:
+      cass1:
+        condition: service_healthy
+    environment:
+      CASSANDRA_CLUSTER_NAME: EventoPeCluster
+      CASSANDRA_SEEDS: cass1
+      CASSANDRA_DC: dc_regiones
+      CASSANDRA_RACK: rack1
+      CASSANDRA_ENDPOINT_SNITCH: GossipingPropertyFileSnitch
+      MAX_HEAP_SIZE: 768M
+      HEAP_NEWSIZE: 128M
+      TZ: America/Lima
+    ports: ["9043:9042"]
+    volumes: ["cass2data:/var/lib/cassandra"]
+
+volumes:
+  cass1data: {}
+  cass2data: {}

@@ -1,0 +1,103 @@
+﻿Sat Dec  5 03:36:05 UTC 2026
+Safe mode is OFF
+=== 1) Estructura del Data Lake ===
+=== 2) Carga de extractos (hdfs dfs -put) ===
+drwxr-xr-x   - hadoop supergroup          0 2026-12-05 03:36 /datalake/analytics
+drwxr-xr-x   - hadoop supergroup          0 2026-12-05 03:36 /datalake/curated
+drwxr-xr-x   - hadoop supergroup          0 2026-12-05 03:36 /datalake/curated/accesos
+-rw-r--r--   1 hadoop supergroup    4602120 2026-12-05 03:36 /datalake/curated/accesos/cassandra_accesos.csv
+-rw-r--r--   1 hadoop supergroup    3947937 2026-12-05 03:36 /datalake/curated/accesos/mongodb_accesos.csv
+-rw-r--r--   1 hadoop supergroup   10558406 2026-12-05 03:36 /datalake/curated/accesos/postgresql_accesos.csv
+drwxr-xr-x   - hadoop supergroup          0 2026-12-05 03:36 /datalake/curated/ventas
+-rw-r--r--   1 hadoop supergroup    6911652 2026-12-05 03:36 /datalake/curated/ventas/oracle_ventas.csv
+-rw-r--r--   1 hadoop supergroup   12759923 2026-12-05 03:36 /datalake/curated/ventas/postgresql_ventas.csv
+drwxr-xr-x   - hadoop supergroup          0 2026-12-05 03:36 /datalake/raw
+drwxr-xr-x   - hadoop supergroup          0 2026-12-05 03:36 /datalake/raw/cassandra
+-rw-r--r--   1 hadoop supergroup    7177180 2026-12-05 03:36 /datalake/raw/cassandra/alertas_fraude_por_evento.csv
+-rw-r--r--   1 hadoop supergroup   13066021 2026-12-05 03:36 /datalake/raw/cassandra/entradas_por_usuario.csv
+drwxr-xr-x   - hadoop supergroup          0 2026-12-05 03:36 /datalake/raw/mongodb
+-rw-r--r--   1 hadoop supergroup   40334715 2026-12-05 03:36 /datalake/raw/mongodb/eventos_catalogo.json
+-rw-r--r--   1 hadoop supergroup   23626832 2026-12-05 03:36 /datalake/raw/mongodb/resenas_evento.json
+drwxr-xr-x   - hadoop supergroup          0 2026-12-05 03:36 /datalake/raw/oracle
+-rw-r--r--   1 hadoop supergroup   19332046 2026-12-05 03:36 /datalake/raw/oracle/comprobante_electronico.csv
+-rw-r--r--   1 hadoop supergroup    9118293 2026-12-05 03:36 /datalake/raw/oracle/liquidacion_organizador.csv
+drwxr-xr-x   - hadoop supergroup          0 2026-12-05 03:36 /datalake/raw/postgresql
+-rw-r--r--   1 hadoop supergroup    3815719 2026-12-05 03:36 /datalake/raw/postgresql/evento_cultural.csv
+-rw-r--r--   1 hadoop supergroup   38878632 2026-12-05 03:36 /datalake/raw/postgresql/transaccion_compra.csv
+--- Tamano por zona y motor ---
+19.3 M  19.3 M  /datalake/raw/cassandra
+61.0 M  61.0 M  /datalake/raw/mongodb
+27.1 M  27.1 M  /datalake/raw/oracle
+40.7 M  40.7 M  /datalake/raw/postgresql
+18.2 M  18.2 M  /datalake/curated/accesos
+18.8 M  18.8 M  /datalake/curated/ventas
+--- Estado del cluster HDFS ---
+Configured Capacity: 1081101176832 (1006.85 GB)
+Present Capacity: 996568109839 (928.13 GB)
+DFS Remaining: 996372439040 (927.94 GB)
+DFS Used: 195670799 (186.61 MB)
+DFS Used%: 0.02%
+Replicated Blocks:
+	Under replicated blocks: 0
+	Blocks with corrupt replicas: 0
+	Missing blocks: 0
+	Missing blocks (with replication factor 1): 0
+	Low redundancy blocks with highest priority to recover: 0
+	Pending deletion blocks: 0
+Erasure Coded Block Groups: 
+	Low redundancy block groups: 0
+	Block groups with corrupt internal blocks: 0
+	Missing block groups: 0
+	Low redundancy blocks with highest priority to recover: 0
+	Pending deletion blocks: 0
+
+-------------------------------------------------
+
+=== MapReduce J1_accesos_por_motor_resultado ===
+2026-12-05 03:36:32 INFO  Job:1727 - Running job: job_1796441718415_0001
+2026-12-05 03:36:50 INFO  Job:1766 - Job job_1796441718415_0001 completed successfully
+		Map input records=901207
+		Map output records=901207
+		Reduce output records=12
+		IO_ERROR=0
+Duracion del trabajo: 22 s
+--- Resultado (/datalake/analytics/accesos_por_motor_resultado): clave | cantidad | suma | promedio ---
+cassandra|BLOQUEADO	1000	180000.00	180.00
+cassandra|DUPLICADO	40060	11317940.00	282.52
+cassandra|QR_VENCIDO	20040	5690340.00	283.95
+cassandra|VALIDO	139300	38823520.00	278.70
+mongodb|DUPLICADO	20041	2444475.00	121.97
+mongodb|NO_EXISTE	1	0.00	0.00
+mongodb|QR_VENCIDO	40081	4948675.00	123.47
+mongodb|VALIDO	140281	16550215.00	117.98
+postgresql|DUPLICADO	50061	0.00	0.00
+postgresql|NO_EXISTE	1	0.00	0.00
+postgresql|QR_VENCIDO	100040	0.00	0.00
+postgresql|VALIDO	350301	0.00	0.00
+
+=== MapReduce J2_ventas_por_motor_region ===
+2026-12-05 03:36:56 INFO  Job:1727 - Running job: job_1796441718415_0002
+2026-12-05 03:37:11 INFO  Job:1766 - Job job_1796441718415_0002 completed successfully
+		Map input records=826186
+		Map output records=826186
+		Reduce output records=8
+		IO_ERROR=0
+Duracion del trabajo: 19 s
+--- Resultado (/datalake/analytics/ventas_por_motor_region): clave | cantidad | suma | promedio ---
+oracle|CENTRO_ORIENTE	75180	20311260.00	270.17
+oracle|LIMA	83566	26201520.00	313.54
+oracle|NORTE	83523	22810160.00	273.10
+oracle|SUR	83514	26176610.00	313.44
+postgresql|CENTRO_ORIENTE	125062	56509936.00	451.86
+postgresql|LIMA	125140	48747704.80	389.55
+postgresql|NORTE	125110	39784560.20	318.00
+postgresql|SUR	125091	63139466.70	504.75
+
+=== Trabajos registrados en YARN ===
+2026-12-05 03:37:13 INFO  DefaultNoHARMFailoverProxyProvider:64 - Connecting to ResourceManager at resourcemanager/172.22.0.4:8032
+Total number of applications (application-types: [], states: [FINISHED] and tags: []):2
+                Application-Id	    Application-Name	    Application-Type	      User	     Queue	             State	       Final-State	       Progress	                       Tracking-URL
+application_1796441718415_0001	EventoPe-J1_accesos_por_motor_resultado	           MAPREDUCE	    hadoop	   default	          FINISHED	         SUCCEEDED	           100%	http://nodemanager:19888/jobhistory/job/job_1796441718415_0001
+application_1796441718415_0002	EventoPe-J2_ventas_por_motor_region	           MAPREDUCE	    hadoop	   default	          FINISHED	         SUCCEEDED	           100%	http://nodemanager:19888/jobhistory/job/job_1796441718415_0002
+Sat Dec  5 03:37:14 UTC 2026
+=== FIN: integracion de las 4 bases en Hadoop verificada ===

@@ -1,0 +1,54 @@
+Sat Dec  5 03:13:46 UTC 2026
+{
+  ok: 1
+}
+cfg1:27017 primario listo: true
+{
+  ok: 1
+}
+shard-lima:27017 primario listo: true
+{
+  ok: 1
+}
+shard-regiones:27017 primario listo: true
+{
+  shardAdded: 'rs_lima',
+  ok: 1,
+  '$clusterTime': {
+    clusterTime: Timestamp({ t: 1796440433, i: 5 }),
+    signature: {
+      hash: Binary.createFromBase64('AAAAAAAAAAAAAAAAAAAAAAAAAAA=', 0),
+      keyId: Long('0')
+    }
+  },
+  operationTime: Timestamp({ t: 1796440433, i: 5 })
+}
+{
+  shardAdded: 'rs_regiones',
+  ok: 1,
+  '$clusterTime': {
+    clusterTime: Timestamp({ t: 1796440433, i: 18 }),
+    signature: {
+      hash: Binary.createFromBase64('AAAAAAAAAAAAAAAAAAAAAAAAAAA=', 0),
+      keyId: Long('0')
+    }
+  },
+  operationTime: Timestamp({ t: 1796440433, i: 8 })
+}
+[
+  {
+    _id: 'rs_lima',
+    host: 'rs_lima/shard-lima:27017',
+    state: 1,
+    topologyTime: Timestamp({ t: 1796440433, i: 2 })
+  },
+  {
+    _id: 'rs_regiones',
+    host: 'rs_regiones/shard-regiones:27017',
+    state: 1,
+    topologyTime: Timestamp({ t: 1796440433, i: 6 })
+  }
+]
+CODIGO_SALIDA=0
+Sat Dec  5 03:13:53 UTC 2026
+[runner] duracion total: 7.1 s

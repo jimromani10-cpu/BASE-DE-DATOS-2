@@ -1,0 +1,114 @@
+Fri Dec  4 22:08:07 -05 2026
+
+PL/SQL procedure successfully completed.
+
+
+Table created.
+
+
+Table created.
+
+
+Table created.
+
+
+Table created.
+
+
+Table created.
+
+
+Table created.
+
+
+Sequence created.
+
+
+Table created.
+
+
+Table created.
+
+
+Table created.
+
+
+Comment created.
+
+
+Comment created.
+
+
+Comment created.
+
+
+Comment created.
+
+
+Comment created.
+
+
+Comment created.
+
+
+Comment created.
+
+
+Comment created.
+
+
+Comment created.
+
+
+TABLE_NAME
+--------------------------------------------------------------------------------
+PAR TABLESPACE_NAME
+--- ------------------------------
+COMPROBANTE_ELECTRONICO
+YES
+
+CUENTA_BANCARIA
+NO  TS_EVENTOPE_DATA
+
+DEVOLUCION_VENTA
+NO  TS_EVENTOPE_DATA
+
+
+TABLE_NAME
+--------------------------------------------------------------------------------
+PAR TABLESPACE_NAME
+--- ------------------------------
+EVENTO_FIN
+NO  TS_EVENTOPE_DATA
+
+LIQUIDACION_ORGANIZADOR
+NO  TS_EVENTOPE_DATA
+
+ORGANIZADOR_FIN
+NO  TS_EVENTOPE_DATA
+
+
+TABLE_NAME
+--------------------------------------------------------------------------------
+PAR TABLESPACE_NAME
+--- ------------------------------
+PAGO_LIQUIDACION
+NO  TS_EVENTOPE_DATA
+
+PLAN_COMISION
+NO  TS_EVENTOPE_DATA
+
+VENTAS_CONCILIADAS
+YES
+
+
+9 rows selected.
+
+
+TOTAL_TABLAS
+------------
+	   9
+
+CODIGO_SALIDA=0
+Fri Dec  4 22:08:07 -05 2026
+[runner] duracion total: 0.7 s

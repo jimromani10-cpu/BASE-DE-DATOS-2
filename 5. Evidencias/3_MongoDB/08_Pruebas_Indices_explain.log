@@ -1,0 +1,110 @@
+Fri Dec  4 22:13:23 -05 2026
+
+---------- idx_evento_categoria_fecha (ROMANI PARIONA, JIM MENLY) ----------
+ANTES (sin indice):
+{
+  plan: 'SORT <- COLLSCAN',
+  nReturned: 50,
+  totalKeysExamined: 0,
+  totalDocsExamined: 50400,
+  executionTimeMillis: 14
+}
+DESPUES (con indice idx_evento_categoria_fecha):
+{
+  plan: 'LIMIT <- FETCH <- IXSCAN(idx_evento_categoria_fecha)',
+  nReturned: 50,
+  totalKeysExamined: 50,
+  totalDocsExamined: 50,
+  executionTimeMillis: 0
+}
+idx_evento_categoria_fecha | Tiempo ANTES: 17.600 ms | DESPUES: 1.600 ms | Mejora: 90.91 %
+
+---------- idx_resena_evento_fecha (GUTIERREZ MENDOZA, ANGIE CELESTE) ----------
+ANTES (sin indice):
+{
+  plan: 'SORT <- COLLSCAN',
+  nReturned: 2,
+  totalKeysExamined: 0,
+  totalDocsExamined: 100401,
+  executionTimeMillis: 25
+}
+DESPUES (con indice idx_resena_evento_fecha):
+{
+  plan: 'LIMIT <- FETCH <- IXSCAN(idx_resena_evento_fecha)',
+  nReturned: 2,
+  totalKeysExamined: 2,
+  totalDocsExamined: 2,
+  executionTimeMillis: 0
+}
+idx_resena_evento_fecha | Tiempo ANTES: 24.400 ms | DESPUES: 0.650 ms | Mejora: 97.34 %
+
+---------- idx_tele_evento_resultado_fecha (PAICO LAZARO, SAMUEL JESUS) ----------
+ANTES (sin indice):
+{
+  plan: 'COLLSCAN',
+  nReturned: 2520,
+  totalKeysExamined: 0,
+  totalDocsExamined: 200403,
+  executionTimeMillis: 50
+}
+DESPUES (con indice idx_tele_evento_resultado_fecha):
+{
+  plan: 'FETCH <- IXSCAN(idx_tele_evento_resultado_fecha)',
+  nReturned: 2520,
+  totalKeysExamined: 2520,
+  totalDocsExamined: 2520,
+  executionTimeMillis: 3
+}
+idx_tele_evento_resultado_fecha | Tiempo ANTES: 61.700 ms | DESPUES: 10.050 ms | Mejora: 83.71 %
+
+---------- idx_perfil_historial_evento (CURI MAYTA, CARSON JOSE) ----------
+ANTES (sin indice):
+{
+  plan: 'COLLSCAN',
+  nReturned: 4,
+  totalKeysExamined: 0,
+  totalDocsExamined: 100400,
+  executionTimeMillis: 53
+}
+DESPUES (con indice idx_perfil_historial_evento):
+{
+  plan: 'FETCH <- IXSCAN(idx_perfil_historial_evento)',
+  nReturned: 4,
+  totalKeysExamined: 4,
+  totalDocsExamined: 4,
+  executionTimeMillis: 1
+}
+idx_perfil_historial_evento | Tiempo ANTES: 59.800 ms | DESPUES: 1.250 ms | Mejora: 97.91 %
+
+################ RESUMEN DE INDICES (copiar al informe) ################
+{
+  indice: 'idx_evento_categoria_fecha',
+  autor: 'ROMANI PARIONA, JIM MENLY',
+  ms_antes: 17.6,
+  ms_despues: 1.6,
+  mejora_pct: 90.91
+}
+{
+  indice: 'idx_resena_evento_fecha',
+  autor: 'GUTIERREZ MENDOZA, ANGIE CELESTE',
+  ms_antes: 24.4,
+  ms_despues: 0.65,
+  mejora_pct: 97.34
+}
+{
+  indice: 'idx_tele_evento_resultado_fecha',
+  autor: 'PAICO LAZARO, SAMUEL JESUS',
+  ms_antes: 61.7,
+  ms_despues: 10.05,
+  mejora_pct: 83.71
+}
+{
+  indice: 'idx_perfil_historial_evento',
+  autor: 'CURI MAYTA, CARSON JOSE',
+  ms_antes: 59.8,
+  ms_despues: 1.25,
+  mejora_pct: 97.91
+}
+CODIGO_SALIDA=0
+Fri Dec  4 22:13:28 -05 2026
+[runner] duracion total: 5.7 s

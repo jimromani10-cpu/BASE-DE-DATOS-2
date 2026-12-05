@@ -1,0 +1,488 @@
+Fri Dec  4 10:05:13 PM -05 2026
+SET search_path TO eventope, public;
+SET
+Timing is on.
+################ 1. PROCEDIMIENTOS Y FUNCIONES ################
+--- Integrante 1: sp_registrar_compra (usuario 1 compra 2 entradas VIP del evento 1) ---
+SELECT id_zona AS zona_vip FROM zona_entrada WHERE id_evento = 1 AND nombre = 'VIP' 
+Time: 0.955 ms
+SELECT stock_disponible AS stock_antes FROM zona_entrada WHERE id_zona = 1;
+ stock_antes 
+-------------
+         297
+
+Time: 0.159 ms
+CALL sp_registrar_compra(1, 1, 2, 'YAPE', NULL);
+ p_id_transaccion 
+------------------
+           500401
+
+Time: 5.350 ms
+SELECT stock_disponible AS stock_despues FROM zona_entrada WHERE id_zona = 1;
+ stock_despues 
+---------------
+           295
+
+Time: 0.164 ms
+SELECT id_transaccion, macro_region, cantidad, subtotal, comision, total, estado
+  FROM transaccion_compra ORDER BY id_transaccion DESC LIMIT 1;
+ id_transaccion | macro_region | cantidad | subtotal | comision | total  | estado 
+----------------+--------------+----------+----------+----------+--------+--------
+         500401 | LIMA         |        2 |   520.00 |    20.80 | 540.80 | PAGADA
+
+Time: 0.656 ms
+--- Caso de error: cantidad fuera de rango (se espera ERROR) ---
+CALL sp_registrar_compra(2, 1, 9, 'TARJETA', NULL);
+psql:/tmp/s/08.sql:20: ERROR:  Cantidad invalida: 9 (permitido 1 a 8)
+CONTEXT:  PL/pgSQL function sp_registrar_compra(bigint,integer,integer,character varying,bigint) line 10 at RAISE
+Time: 0.176 ms
+--- Caso de error: zona inexistente (se espera ERROR) ---
+CALL sp_registrar_compra(2, 999999, 1, 'TARJETA', NULL);
+psql:/tmp/s/08.sql:22: ERROR:  Stock insuficiente o zona inexistente (zona=999999)
+CONTEXT:  PL/pgSQL function sp_registrar_compra(bigint,integer,integer,character varying,bigint) line 19 at RAISE
+Time: 0.207 ms
+--- Integrante 2: fn_resumen_ventas_evento(1) ---
+SELECT * FROM fn_resumen_ventas_evento(1);
+     zona     | stock_total | vendidas | disponibles | ocupacion_pct | recaudado | comision_estimada 
+--------------+-------------+----------+-------------+---------------+-----------+-------------------
+ VIP          |         300 |        5 |         295 |           1.7 |   1300.00 |             52.00
+ PREFERENCIAL |         800 |       16 |         784 |           2.0 |   2560.00 |            102.40
+ GENERAL      |        2000 |       12 |        1988 |           0.6 |    960.00 |             38.40
+
+Time: 0.502 ms
+--- Integrante 3: sp_registrar_acceso (VALIDO, DUPLICADO, NO_EXISTE) ---
+SELECT ed.id_entrada AS id_entrada_prueba
+  FROM entrada_digital ed JOIN zona_entrada z ON z.id_zona = ed.id_zona
+ WHERE z.id_evento = 1 AND ed.estado = 'VALIDA'
+ ORDER BY ed.fecha_emision DESC LIMIT 1 
+Time: 0.625 ms
+CALL sp_registrar_acceso('2ec241f0-1092-4dec-8c58-5c440b550992'::uuid, 1, 'P-1', 'TAB-001', true, NULL);
+ p_resultado 
+-------------
+ VALIDO
+
+Time: 1.218 ms
+CALL sp_registrar_acceso('2ec241f0-1092-4dec-8c58-5c440b550992'::uuid, 1, 'P-2', 'TAB-007', true, NULL);
+ p_resultado 
+-------------
+ DUPLICADO
+
+Time: 0.995 ms
+CALL sp_registrar_acceso(gen_random_uuid(),          1, 'P-1', 'TAB-001', true, NULL);
+ p_resultado 
+-------------
+ NO_EXISTE
+
+Time: 0.915 ms
+--- Integrante 4: sp_anular_compra (anula la ultima compra no usada) ---
+SELECT t.id_transaccion AS trx_anular
+  FROM transaccion_compra t
+ WHERE t.estado = 'PAGADA'
+   AND NOT EXISTS (SELECT 1 FROM entrada_digital e
+                    WHERE e.id_transaccion = t.id_transaccion AND e.estado = 'USADA')
+   AND EXISTS (SELECT 1 FROM entrada_digital e WHERE e.id_transaccion = t.id_transaccion)
+ ORDER BY t.id_transaccion DESC LIMIT 1 
+Time: 2.259 ms
+CALL sp_anular_compra(400, 'Solicitud del cliente (prueba)', NULL);
+psql:/tmp/s/08.sql:44: NOTICE:  Compra 400 (LIMA) anulada: 1 entradas. Motivo: Solicitud del cliente (prueba)
+ p_entradas_anuladas 
+---------------------
+                   1
+
+Time: 1.630 ms
+SELECT id_transaccion, estado, motivo_anulacion FROM transaccion_compra WHERE id_transaccion = 400;
+ id_transaccion | estado  |        motivo_anulacion        
+----------------+---------+--------------------------------
+            400 | ANULADA | Solicitud del cliente (prueba)
+
+Time: 0.316 ms
+--- Caso de error: volver a anular la misma compra (se espera ERROR) ---
+CALL sp_anular_compra(400, 'Reintento', NULL);
+psql:/tmp/s/08.sql:47: ERROR:  Solo se anulan compras PAGADAS (estado actual=ANULADA)
+CONTEXT:  PL/pgSQL function sp_anular_compra(bigint,character varying,integer) line 16 at RAISE
+Time: 0.369 ms
+################ 2. USUARIOS: inicio de sesion y privilegios ################
+ current_user | eventos_visibles 
+--------------+------------------
+ app_ventas   |            50040
+(1 row)
+
+ERROR:  permission denied for table usuario
+ current_user | entradas 
+--------------+----------
+ app_puerta   |     1002
+(1 row)
+
+ERROR:  permission denied for table transaccion_compra
+ current_user | nse | count 
+--------------+-----+-------
+ analista_bi  | A   | 25080
+ analista_bi  | B   | 25080
+ analista_bi  | C   | 25080
+ analista_bi  | D   | 25080
+ analista_bi  | E   |    80
+(5 rows)
+
+ERROR:  permission denied for table usuario
+  current_user   | transacciones 
+-----------------+---------------
+ operador_backup |        500401
+(1 row)
+
+ERROR:  permission denied for table region
+################ 3. FRAGMENTACION (PARTITION BY LIST macro_region) ################
+SELECT tableoid::regclass AS fragmento, count(*) AS filas, sum(total) AS monto
+  FROM transaccion_compra GROUP BY 1 ORDER BY 1;
+         fragmento         | filas  |    monto    
+---------------------------+--------+-------------
+ transaccion_compra_lima   | 125139 | 48746715.90
+ transaccion_compra_norte  | 125110 | 39784560.20
+ transaccion_compra_sur    | 125090 | 63139185.90
+ transaccion_compra_centro | 125062 | 56509936.00
+
+Time: 36.123 ms
+--- Poda de particiones: solo se lee el fragmento SUR ---
+EXPLAIN (ANALYZE, COSTS OFF) SELECT count(*) FROM transaccion_compra WHERE macro_region = 'SUR';
+                                                 QUERY PLAN                                                  
+-------------------------------------------------------------------------------------------------------------
+ Aggregate (actual time=14.712..14.714 rows=1 loops=1)
+   ->  Seq Scan on transaccion_compra_sur transaccion_compra (actual time=0.007..10.617 rows=125090 loops=1)
+         Filter: ((macro_region)::text = 'SUR'::text)
+ Planning Time: 0.111 ms
+ Execution Time: 14.726 ms
+
+Time: 15.379 ms
+################ 4. INDICES: ANTES vs DESPUES ################
+DROP TABLE IF EXISTS demo_indice_resultado;
+psql:/tmp/s/08.sql:67: NOTICE:  table "demo_indice_resultado" does not exist, skipping
+DROP TABLE
+Time: 0.673 ms
+CREATE TABLE demo_indice_resultado (
+  indice      VARCHAR(40) PRIMARY KEY,
+  autor       VARCHAR(60) NOT NULL,
+  ms_antes    NUMERIC(12,3),
+  ms_despues  NUMERIC(12,3),
+  mejora_pct  NUMERIC(6,2),
+  medido_en   TIMESTAMPTZ DEFAULT now()
+);
+CREATE TABLE
+Time: 17.538 ms
+CREATE OR REPLACE FUNCTION fn_medir_consulta(p_sql TEXT, p_rep INT DEFAULT 30)
+RETURNS NUMERIC LANGUAGE plpgsql AS $$
+DECLARE t0 TIMESTAMPTZ; i INT;
+BEGIN
+  FOR i IN 1..3 LOOP EXECUTE p_sql; END LOOP;
+  t0 := clock_timestamp();
+  FOR i IN 1..p_rep LOOP EXECUTE p_sql; END LOOP;
+  RETURN round((extract(epoch FROM clock_timestamp() - t0) * 1000 / p_rep)::numeric, 3);
+END $$;
+CREATE FUNCTION
+Time: 4.776 ms
+CREATE OR REPLACE PROCEDURE sp_demo_indice(p_indice TEXT, p_autor TEXT, p_tabla TEXT,
+                                           p_ddl TEXT, p_sql TEXT)
+LANGUAGE plpgsql AS $$
+DECLARE v_antes NUMERIC; v_despues NUMERIC; v_mejora NUMERIC;
+BEGIN
+  EXECUTE format('DROP INDEX IF EXISTS eventope.%I', p_indice);
+  EXECUTE format('ANALYZE eventope.%I', p_tabla);
+  v_antes := fn_medir_consulta(p_sql);
+  EXECUTE p_ddl;
+  EXECUTE format('ANALYZE eventope.%I', p_tabla);
+  v_despues := fn_medir_consulta(p_sql);
+  v_mejora := round(100 * (v_antes - v_despues) / NULLIF(v_antes, 0), 2);
+  INSERT INTO demo_indice_resultado (indice, autor, ms_antes, ms_despues, mejora_pct)
+  VALUES (p_indice, p_autor, v_antes, v_despues, v_mejora)
+  ON CONFLICT (indice) DO UPDATE SET ms_antes = EXCLUDED.ms_antes, ms_despues = EXCLUDED.ms_despues,
+                                     mejora_pct = EXCLUDED.mejora_pct, medido_en = now();
+  RAISE NOTICE '% | Tiempo ANTES: % ms | DESPUES: % ms | Mejora: % %%', p_indice, v_antes, v_despues, v_mejora;
+END $$;
+CREATE PROCEDURE
+Time: 2.591 ms
+DROP INDEX IF EXISTS idx_evento_publicado_fecha;
+DROP INDEX
+Time: 0.836 ms
+ANALYZE evento_cultural;
+ANALYZE
+Time: 157.718 ms
+--- ANTES (sin indice) ---
+EXPLAIN (ANALYZE, BUFFERS)
+SELECT id_evento, nombre, fecha_inicio FROM evento_cultural
+ WHERE estado = 'PUBLICADO' AND fecha_inicio >= timestamptz '2026-01-01 00:00-05'
+ ORDER BY fecha_inicio LIMIT 20;
+                                                              QUERY PLAN                                                               
+---------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=1552.90..1552.95 rows=20 width=34) (actual time=3.370..3.373 rows=20 loops=1)
+   Buffers: shared hit=770
+   ->  Sort  (cost=1552.90..1555.94 rows=1214 width=34) (actual time=3.369..3.370 rows=20 loops=1)
+         Sort Key: fecha_inicio
+         Sort Method: top-N heapsort  Memory: 26kB
+         Buffers: shared hit=770
+         ->  Seq Scan on evento_cultural  (cost=0.00..1520.60 rows=1214 width=34) (actual time=0.008..3.244 rows=1176 loops=1)
+               Filter: ((fecha_inicio >= '2026-01-01 00:00:00-05'::timestamp with time zone) AND ((estado)::text = 'PUBLICADO'::text))
+               Rows Removed by Filter: 48864
+               Buffers: shared hit=770
+ Planning:
+   Buffers: shared hit=25
+ Planning Time: 0.098 ms
+ Execution Time: 3.389 ms
+
+Time: 3.735 ms
+CREATE INDEX idx_evento_publicado_fecha ON evento_cultural (fecha_inicio) WHERE estado = 'PUBLICADO';
+CREATE INDEX
+Time: 7.747 ms
+ANALYZE evento_cultural;
+ANALYZE
+Time: 149.480 ms
+--- DESPUES (con indice) ---
+EXPLAIN (ANALYZE, BUFFERS)
+SELECT id_evento, nombre, fecha_inicio FROM evento_cultural
+ WHERE estado = 'PUBLICADO' AND fecha_inicio >= timestamptz '2026-01-01 00:00-05'
+ ORDER BY fecha_inicio LIMIT 20;
+                                                                        QUERY PLAN                                                                        
+----------------------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=0.28..45.60 rows=20 width=34) (actual time=0.017..0.040 rows=20 loops=1)
+   Buffers: shared hit=20 read=2
+   ->  Index Scan using idx_evento_publicado_fecha on evento_cultural  (cost=0.28..2753.34 rows=1215 width=34) (actual time=0.016..0.038 rows=20 loops=1)
+         Index Cond: (fecha_inicio >= '2026-01-01 00:00:00-05'::timestamp with time zone)
+         Buffers: shared hit=20 read=2
+ Planning:
+   Buffers: shared hit=24 read=1
+ Planning Time: 0.207 ms
+ Execution Time: 0.050 ms
+
+Time: 0.460 ms
+CALL sp_demo_indice('idx_evento_publicado_fecha', 'ROMANI PARIONA, JIM MENLY', 'evento_cultural',
+  $q$CREATE INDEX idx_evento_publicado_fecha ON eventope.evento_cultural (fecha_inicio) WHERE estado = 'PUBLICADO'$q$,
+  $q$SELECT id_evento, nombre, fecha_inicio FROM eventope.evento_cultural
+      WHERE estado = 'PUBLICADO' AND fecha_inicio >= timestamptz '2026-01-01 00:00-05'
+      ORDER BY fecha_inicio LIMIT 20$q$);
+psql:/tmp/s/08.sql:127: NOTICE:  idx_evento_publicado_fecha | Tiempo ANTES: 5.976 ms | DESPUES: 0.025 ms | Mejora: 99.58 %
+CALL
+Time: 582.173 ms
+DROP INDEX IF EXISTS idx_trx_usuario_fecha;
+DROP INDEX
+Time: 2.465 ms
+ANALYZE transaccion_compra;
+ANALYZE
+Time: 370.233 ms
+--- ANTES (sin indice) ---
+EXPLAIN (ANALYZE, BUFFERS)
+SELECT id_transaccion, id_evento, total, fecha_compra FROM transaccion_compra
+ WHERE id_usuario = 4321 ORDER BY fecha_compra DESC LIMIT 10;
+                                                                                 QUERY PLAN                                                                                  
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=11858.49..11858.51 rows=9 width=27) (actual time=11.900..14.329 rows=5 loops=1)
+   Buffers: shared hit=7178
+   ->  Sort  (cost=11858.49..11858.51 rows=9 width=27) (actual time=11.899..14.326 rows=5 loops=1)
+         Sort Key: transaccion_compra.fecha_compra DESC
+         Sort Method: quicksort  Memory: 25kB
+         Buffers: shared hit=7178
+         ->  Gather  (cost=1000.00..11858.34 rows=9 width=27) (actual time=0.405..14.311 rows=5 loops=1)
+               Workers Planned: 2
+               Workers Launched: 2
+               Buffers: shared hit=7178
+               ->  Parallel Append  (cost=0.00..10857.44 rows=5 width=27) (actual time=2.876..9.293 rows=2 loops=3)
+                     Buffers: shared hit=7178
+                     ->  Parallel Seq Scan on transaccion_compra_centro transaccion_compra_1  (cost=0.00..2816.57 rows=1 width=26) (actual time=0.337..7.921 rows=2 loops=1)
+                           Filter: (id_usuario = 4321)
+                           Rows Removed by Filter: 125060
+                           Buffers: shared hit=1897
+                     ->  Parallel Seq Scan on transaccion_compra_sur transaccion_compra_4  (cost=0.00..2690.78 rows=1 width=26) (actual time=7.529..7.529 rows=0 loops=1)
+                           Filter: (id_usuario = 4321)
+                           Rows Removed by Filter: 125090
+                           Buffers: shared hit=1771
+                     ->  Parallel Seq Scan on transaccion_compra_lima transaccion_compra_2  (cost=0.00..2690.14 rows=1 width=26) (actual time=0.391..2.012 rows=0 loops=3)
+                           Filter: (id_usuario = 4321)
+                           Rows Removed by Filter: 41713
+                           Buffers: shared hit=1770
+                     ->  Parallel Seq Scan on transaccion_compra_norte transaccion_compra_3  (cost=0.00..2659.93 rows=1 width=26) (actual time=0.248..6.377 rows=2 loops=1)
+                           Filter: (id_usuario = 4321)
+                           Rows Removed by Filter: 125108
+                           Buffers: shared hit=1740
+                     ->  Parallel Seq Scan on transaccion_compra_default transaccion_compra_5  (cost=0.00..0.00 rows=1 width=36) (actual time=0.001..0.001 rows=0 loops=1)
+                           Filter: (id_usuario = 4321)
+ Planning:
+   Buffers: shared hit=138
+ Planning Time: 0.592 ms
+ Execution Time: 14.366 ms
+
+Time: 15.460 ms
+CREATE INDEX idx_trx_usuario_fecha ON transaccion_compra (id_usuario, fecha_compra DESC);
+CREATE INDEX
+Time: 142.387 ms
+ANALYZE transaccion_compra;
+ANALYZE
+Time: 374.288 ms
+--- DESPUES (con indice) ---
+EXPLAIN (ANALYZE, BUFFERS)
+SELECT id_transaccion, id_evento, total, fecha_compra FROM transaccion_compra
+ WHERE id_usuario = 4321 ORDER BY fecha_compra DESC LIMIT 10;
+                                                                                                        QUERY PLAN                                                                                                        
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=41.00..41.02 rows=9 width=27) (actual time=0.055..0.056 rows=5 loops=1)
+   Buffers: shared hit=3 read=12
+   ->  Sort  (cost=41.00..41.02 rows=9 width=27) (actual time=0.054..0.055 rows=5 loops=1)
+         Sort Key: transaccion_compra.fecha_compra DESC
+         Sort Method: quicksort  Memory: 25kB
+         Buffers: shared hit=3 read=12
+         ->  Append  (cost=0.42..40.86 rows=9 width=27) (actual time=0.015..0.049 rows=5 loops=1)
+               Buffers: shared hit=3 read=12
+               ->  Index Scan using transaccion_compra_centro_id_usuario_fecha_compra_idx on transaccion_compra_centro transaccion_compra_1  (cost=0.42..10.20 rows=2 width=26) (actual time=0.014..0.015 rows=2 loops=1)
+                     Index Cond: (id_usuario = 4321)
+                     Buffers: shared hit=1 read=3
+               ->  Index Scan using transaccion_compra_lima_id_usuario_fecha_compra_idx on transaccion_compra_lima transaccion_compra_2  (cost=0.42..10.20 rows=2 width=26) (actual time=0.012..0.012 rows=1 loops=1)
+                     Index Cond: (id_usuario = 4321)
+                     Buffers: shared hit=1 read=3
+               ->  Index Scan using transaccion_compra_norte_id_usuario_fecha_compra_idx on transaccion_compra_norte transaccion_compra_3  (cost=0.42..10.20 rows=2 width=26) (actual time=0.009..0.010 rows=2 loops=1)
+                     Index Cond: (id_usuario = 4321)
+                     Buffers: shared hit=1 read=3
+               ->  Index Scan using transaccion_compra_sur_id_usuario_fecha_compra_idx on transaccion_compra_sur transaccion_compra_4  (cost=0.42..10.20 rows=2 width=26) (actual time=0.009..0.009 rows=0 loops=1)
+                     Index Cond: (id_usuario = 4321)
+                     Buffers: shared read=3
+               ->  Seq Scan on transaccion_compra_default transaccion_compra_5  (cost=0.00..0.00 rows=1 width=36) (actual time=0.001..0.001 rows=0 loops=1)
+                     Filter: (id_usuario = 4321)
+ Planning:
+   Buffers: shared hit=111 read=5
+ Planning Time: 0.369 ms
+ Execution Time: 0.071 ms
+
+Time: 0.632 ms
+CALL sp_demo_indice('idx_trx_usuario_fecha', 'GUTIERREZ MENDOZA, ANGIE CELESTE', 'transaccion_compra',
+  $q$CREATE INDEX idx_trx_usuario_fecha ON eventope.transaccion_compra (id_usuario, fecha_compra DESC)$q$,
+  $q$SELECT id_transaccion, id_evento, total, fecha_compra FROM eventope.transaccion_compra
+      WHERE id_usuario = 4321 ORDER BY fecha_compra DESC LIMIT 10$q$);
+psql:/tmp/s/08.sql:145: NOTICE:  idx_trx_usuario_fecha | Tiempo ANTES: 14.122 ms | DESPUES: 0.139 ms | Mejora: 99.02 %
+CALL
+Time: 1484.541 ms (00:01.485)
+DROP INDEX IF EXISTS idx_acceso_evento_resultado;
+DROP INDEX
+Time: 2.839 ms
+ANALYZE control_acceso_puerta;
+ANALYZE
+Time: 85.916 ms
+--- ANTES (sin indice) ---
+EXPLAIN (ANALYZE, BUFFERS)
+SELECT count(*) FROM control_acceso_puerta
+ WHERE id_evento = 1 AND resultado = 'QR_VENCIDO'
+   AND fecha_hora BETWEEN timestamptz '2026-12-15 20:00-05' AND timestamptz '2026-12-15 22:00-05';
+                                                                                                                QUERY PLAN                                                                                                                
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Finalize Aggregate  (cost=10504.81..10504.82 rows=1 width=8) (actual time=16.243..18.715 rows=1 loops=1)
+   Buffers: shared hit=5328
+   ->  Gather  (cost=10504.59..10504.81 rows=2 width=8) (actual time=16.138..18.687 rows=3 loops=1)
+         Workers Planned: 2
+         Workers Launched: 2
+         Buffers: shared hit=5328
+         ->  Partial Aggregate  (cost=9504.59..9504.60 rows=1 width=8) (actual time=13.971..13.972 rows=1 loops=3)
+               Buffers: shared hit=5328
+               ->  Parallel Seq Scan on control_acceso_puerta  (cost=0.00..9498.02 rows=2628 width=0) (actual time=0.342..13.860 rows=2093 loops=3)
+                     Filter: ((fecha_hora >= '2026-12-15 20:00:00-05'::timestamp with time zone) AND (fecha_hora <= '2026-12-15 22:00:00-05'::timestamp with time zone) AND (id_evento = 1) AND ((resultado)::text = 'QR_VENCIDO'::text))
+                     Rows Removed by Filter: 164708
+                     Buffers: shared hit=5328
+ Planning:
+   Buffers: shared hit=28 read=1
+ Planning Time: 0.159 ms
+ Execution Time: 18.744 ms
+
+Time: 19.287 ms
+CREATE INDEX idx_acceso_evento_resultado ON control_acceso_puerta (id_evento, resultado, fecha_hora);
+CREATE INDEX
+Time: 361.780 ms
+ANALYZE control_acceso_puerta;
+ANALYZE
+Time: 83.793 ms
+--- DESPUES (con indice) ---
+EXPLAIN (ANALYZE, BUFFERS)
+SELECT count(*) FROM control_acceso_puerta
+ WHERE id_evento = 1 AND resultado = 'QR_VENCIDO'
+   AND fecha_hora BETWEEN timestamptz '2026-12-15 20:00-05' AND timestamptz '2026-12-15 22:00-05';
+                                                                                                               QUERY PLAN                                                                                                               
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Aggregate  (cost=5871.58..5871.59 rows=1 width=8) (actual time=2.031..2.032 rows=1 loops=1)
+   Buffers: shared hit=1350 read=10
+   ->  Bitmap Heap Scan on control_acceso_puerta  (cost=129.11..5855.73 rows=6340 width=0) (actual time=0.367..1.777 rows=6280 loops=1)
+         Recheck Cond: ((id_evento = 1) AND ((resultado)::text = 'QR_VENCIDO'::text) AND (fecha_hora >= '2026-12-15 20:00:00-05'::timestamp with time zone) AND (fecha_hora <= '2026-12-15 22:00:00-05'::timestamp with time zone))
+         Heap Blocks: exact=1350
+         Buffers: shared hit=1350 read=10
+         ->  Bitmap Index Scan on idx_acceso_evento_resultado  (cost=0.00..127.52 rows=6340 width=0) (actual time=0.247..0.247 rows=6280 loops=1)
+               Index Cond: ((id_evento = 1) AND ((resultado)::text = 'QR_VENCIDO'::text) AND (fecha_hora >= '2026-12-15 20:00:00-05'::timestamp with time zone) AND (fecha_hora <= '2026-12-15 22:00:00-05'::timestamp with time zone))
+               Buffers: shared read=10
+ Planning:
+   Buffers: shared hit=13 read=1
+ Planning Time: 0.132 ms
+ Execution Time: 2.052 ms
+
+Time: 2.573 ms
+CALL sp_demo_indice('idx_acceso_evento_resultado', 'PAICO LAZARO, SAMUEL JESUS', 'control_acceso_puerta',
+  $q$CREATE INDEX idx_acceso_evento_resultado ON eventope.control_acceso_puerta (id_evento, resultado, fecha_hora)$q$,
+  $q$SELECT count(*) FROM eventope.control_acceso_puerta
+      WHERE id_evento = 1 AND resultado = 'QR_VENCIDO'
+        AND fecha_hora BETWEEN timestamptz '2026-12-15 20:00-05' AND timestamptz '2026-12-15 22:00-05'$q$);
+psql:/tmp/s/08.sql:166: NOTICE:  idx_acceso_evento_resultado | Tiempo ANTES: 17.310 ms | DESPUES: 1.274 ms | Mejora: 92.64 %
+CALL
+Time: 1114.511 ms (00:01.115)
+DROP INDEX IF EXISTS idx_usuario_email_lower;
+DROP INDEX
+Time: 1.697 ms
+ANALYZE usuario;
+ANALYZE
+Time: 253.230 ms
+--- ANTES (sin indice) ---
+EXPLAIN (ANALYZE, BUFFERS)
+SELECT id_usuario, nombres, apellidos FROM usuario WHERE lower(email) = 'user77777@carga.eventope.test';
+                                               QUERY PLAN                                                
+---------------------------------------------------------------------------------------------------------
+ Seq Scan on usuario  (cost=0.00..3151.00 rows=502 width=32) (actual time=23.443..30.277 rows=1 loops=1)
+   Filter: (lower((email)::text) = 'user77777@carga.eventope.test'::text)
+   Rows Removed by Filter: 100399
+   Buffers: shared hit=1476 read=169
+ Planning:
+   Buffers: shared hit=15
+ Planning Time: 0.063 ms
+ Execution Time: 30.292 ms
+
+Time: 30.683 ms
+CREATE INDEX idx_usuario_email_lower ON usuario (lower(email));
+CREATE INDEX
+Time: 154.817 ms
+ANALYZE usuario;
+ANALYZE
+Time: 293.758 ms
+--- DESPUES (con indice) ---
+EXPLAIN (ANALYZE, BUFFERS)
+SELECT id_usuario, nombres, apellidos FROM usuario WHERE lower(email) = 'user77777@carga.eventope.test';
+                                                            QUERY PLAN                                                            
+----------------------------------------------------------------------------------------------------------------------------------
+ Index Scan using idx_usuario_email_lower on usuario  (cost=0.42..8.44 rows=1 width=32) (actual time=0.018..0.018 rows=1 loops=1)
+   Index Cond: (lower((email)::text) = 'user77777@carga.eventope.test'::text)
+   Buffers: shared hit=1 read=3
+ Planning:
+   Buffers: shared hit=14 read=1
+ Planning Time: 0.111 ms
+ Execution Time: 0.028 ms
+
+Time: 0.310 ms
+CALL sp_demo_indice('idx_usuario_email_lower', 'CURI MAYTA, CARSON JOSE', 'usuario',
+  $q$CREATE INDEX idx_usuario_email_lower ON eventope.usuario (lower(email))$q$,
+  $q$SELECT id_usuario, nombres, apellidos FROM eventope.usuario
+      WHERE lower(email) = 'user77777@carga.eventope.test'$q$);
+psql:/tmp/s/08.sql:182: NOTICE:  idx_usuario_email_lower | Tiempo ANTES: 29.900 ms | DESPUES: 0.022 ms | Mejora: 99.93 %
+CALL
+Time: 1728.954 ms (00:01.729)
+################ RESUMEN DE INDICES (copiar al informe) ################
+SELECT indice, autor,
+       ms_antes   AS "Tiempo ANTES (ms)",
+       ms_despues AS "Tiempo DESPUES (ms)",
+       mejora_pct AS "Mejora (%)"
+  FROM demo_indice_resultado ORDER BY medido_en;
+           indice            |              autor               | Tiempo ANTES (ms) | Tiempo DESPUES (ms) | Mejora (%) 
+-----------------------------+----------------------------------+-------------------+---------------------+------------
+ idx_evento_publicado_fecha  | ROMANI PARIONA, JIM MENLY        |             5.976 |               0.025 |      99.58
+ idx_trx_usuario_fecha       | GUTIERREZ MENDOZA, ANGIE CELESTE |            14.122 |               0.139 |      99.02
+ idx_acceso_evento_resultado | PAICO LAZARO, SAMUEL JESUS       |            17.310 |               1.274 |      92.64
+ idx_usuario_email_lower     | CURI MAYTA, CARSON JOSE          |            29.900 |               0.022 |      99.93
+
+Time: 0.367 ms
+CODIGO_SALIDA=0
+Fri Dec  4 10:05:21 PM -05 2026
+[runner] duracion total: 7.9 s

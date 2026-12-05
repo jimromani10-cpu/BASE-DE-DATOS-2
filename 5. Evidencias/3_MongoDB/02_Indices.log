@@ -1,0 +1,17 @@
+Fri Dec  4 22:13:08 -05 2026
+--- eventos_catalogo ---
+  _id_  {"_id":1}
+  idx_evento_categoria_fecha  {"categoria":1,"fechas.inicio":1}
+  idx_evento_ubicacion_2dsphere  {"recinto.ubicacion":"2dsphere"}
+--- perfiles_asistente ---
+  _id_  {"_id":1}
+  idx_perfil_historial_evento  {"historial.id_evento":1}
+--- resenas_evento ---
+  _id_  {"_id":1}
+  idx_resena_evento_fecha  {"id_evento":1,"fecha":-1}
+--- telemetria_puerta ---
+  _id_  {"_id":1}
+  idx_tele_evento_resultado_fecha  {"id_evento":1,"resultado":1,"fecha_hora":1}
+CODIGO_SALIDA=0
+Fri Dec  4 22:13:09 -05 2026
+[runner] duracion total: 0.5 s

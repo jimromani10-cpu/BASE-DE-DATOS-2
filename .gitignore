@@ -1,0 +1,11 @@
+# Respaldos pesados: se conservan sus logs y listados como evidencia
+4. Backups/postgresql/base_actual/
+4. Backups/postgresql/eventope_2*.dump
+4. Backups/**/*.tar.gz
+4. Backups/**/full_*/
+4. Backups/cassandra/csv_*/
+# Extractos locales del Data Lake (se regeneran con 1. Exportar_fuentes.ps1)
+3. Scripts/3.5 Hadoop/datalake_local/
+# Archivos temporales de Office
+~$*
+*.tmp

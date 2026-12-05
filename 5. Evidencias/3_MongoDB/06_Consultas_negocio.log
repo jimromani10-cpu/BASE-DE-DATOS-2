@@ -1,0 +1,565 @@
+Fri Dec  4 22:13:22 -05 2026
+
+=== Consulta 1: evento mas economico por categoria y macro-region ===
+{
+  _id: {
+    categoria: 'CONCIERTO',
+    macro_region: 'CENTRO_ORIENTE'
+  },
+  evento: 'Gran Concierto 11',
+  precio_desde: 80,
+  fecha: ISODate('2027-01-15T01:00:00.000Z'),
+  eventos_en_grupo: 1
+}
+{
+  _id: {
+    categoria: 'CULTURAL',
+    macro_region: 'CENTRO_ORIENTE'
+  },
+  evento: 'Feria Cultural 12',
+  precio_desde: 90,
+  fecha: ISODate('2027-01-18T01:00:00.000Z'),
+  eventos_en_grupo: 1
+}
+{
+  _id: {
+    categoria: 'TEATRO',
+    macro_region: 'CENTRO_ORIENTE'
+  },
+  evento: 'Noche de Teatro 10',
+  precio_desde: 70,
+  fecha: ISODate('2027-01-12T01:00:00.000Z'),
+  eventos_en_grupo: 1
+}
+{
+  _id: {
+    categoria: 'CONCIERTO',
+    macro_region: 'LIMA'
+  },
+  evento: 'Festival Rock 1',
+  precio_desde: 80,
+  fecha: ISODate('2026-12-16T01:00:00.000Z'),
+  eventos_en_grupo: 2
+}
+{
+  _id: {
+    categoria: 'CULTURAL',
+    macro_region: 'LIMA'
+  },
+  evento: 'Orquesta Sinfonica 15',
+  precio_desde: 70,
+  fecha: ISODate('2027-01-27T01:00:00.000Z'),
+  eventos_en_grupo: 1
+}
+{
+  _id: {
+    categoria: 'FESTIVAL',
+    macro_region: 'LIMA'
+  },
+  evento: 'Festival Andino 13',
+  precio_desde: 100,
+  fecha: ISODate('2027-01-21T01:00:00.000Z'),
+  eventos_en_grupo: 1
+}
+{
+  _id: {
+    categoria: 'OTRO',
+    macro_region: 'LIMA'
+  },
+  evento: 'Stand Up Comedy 14',
+  precio_desde: 110,
+  fecha: ISODate('2027-01-24T01:00:00.000Z'),
+  eventos_en_grupo: 1
+}
+{
+  _id: {
+    categoria: 'TEATRO',
+    macro_region: 'LIMA'
+  },
+  evento: 'Noche de Teatro 2',
+  precio_desde: 90,
+  fecha: ISODate('2026-12-19T01:00:00.000Z'),
+  eventos_en_grupo: 1
+}
+{
+  _id: {
+    categoria: 'CULTURAL',
+    macro_region: 'NORTE'
+  },
+  evento: 'Feria Cultural 4',
+  precio_desde: 110,
+  fecha: ISODate('2026-12-25T01:00:00.000Z'),
+  eventos_en_grupo: 1
+}
+{
+  _id: {
+    categoria: 'FESTIVAL',
+    macro_region: 'NORTE'
+  },
+  evento: 'Festival Andino 5',
+  precio_desde: 70,
+  fecha: ISODate('2026-12-28T01:00:00.000Z'),
+  eventos_en_grupo: 2
+}
+{
+  _id: {
+    categoria: 'OTRO',
+    macro_region: 'NORTE'
+  },
+  evento: 'Stand Up Comedy 6',
+  precio_desde: 80,
+  fecha: ISODate('2026-12-31T01:00:00.000Z'),
+  eventos_en_grupo: 1
+}
+{
+  _id: {
+    categoria: 'CONCIERTO',
+    macro_region: 'SUR'
+  },
+  evento: 'Festival Rock 9',
+  precio_desde: 110,
+  fecha: ISODate('2027-01-09T01:00:00.000Z'),
+  eventos_en_grupo: 1
+}
+{
+  _id: {
+    categoria: 'CULTURAL',
+    macro_region: 'SUR'
+  },
+  evento: 'Orquesta Sinfonica 7',
+  precio_desde: 90,
+  fecha: ISODate('2027-01-03T01:00:00.000Z'),
+  eventos_en_grupo: 1
+}
+{
+  _id: {
+    categoria: 'FESTIVAL',
+    macro_region: 'SUR'
+  },
+  evento: 'Festival Electronico 8',
+  precio_desde: 100,
+  fecha: ISODate('2027-01-06T01:00:00.000Z'),
+  eventos_en_grupo: 1
+}
+
+=== Consulta 2: reputacion de organizadores con resenas verificadas ===
+{
+  _id: 'Andes Producciones',
+  resenas: 26,
+  cinco_estrellas: 14,
+  resena_mas_util: {
+    comentario: 'Volveria a ir',
+    votos: 36
+  },
+  calificacion_promedio: 4.08,
+  pct_cinco_estrellas: 53.8
+}
+{
+  _id: 'Inca Producciones',
+  resenas: 26,
+  cinco_estrellas: 13,
+  resena_mas_util: {
+    comentario: 'El ingreso fue rapido con el QR',
+    votos: 38
+  },
+  calificacion_promedio: 4.04,
+  pct_cinco_estrellas: 50
+}
+{
+  _id: 'Norte Producciones',
+  resenas: 28,
+  cinco_estrellas: 14,
+  resena_mas_util: {
+    comentario: 'El ingreso fue rapido con el QR',
+    votos: 38
+  },
+  calificacion_promedio: 4,
+  pct_cinco_estrellas: 50
+}
+{
+  _id: 'Centro Producciones',
+  resenas: 27,
+  cinco_estrellas: 13,
+  resena_mas_util: {
+    comentario: 'Volveria a ir',
+    votos: 36
+  },
+  calificacion_promedio: 3.96,
+  pct_cinco_estrellas: 48.1
+}
+{
+  _id: 'Costa Producciones',
+  resenas: 27,
+  cinco_estrellas: 13,
+  resena_mas_util: {
+    comentario: 'Volveria a ir',
+    votos: 36
+  },
+  calificacion_promedio: 3.96,
+  pct_cinco_estrellas: 48.1
+}
+{
+  _id: 'Amazonia Producciones',
+  resenas: 26,
+  cinco_estrellas: 13,
+  resena_mas_util: {
+    comentario: 'El ingreso fue rapido con el QR',
+    votos: 38
+  },
+  calificacion_promedio: 3.96,
+  pct_cinco_estrellas: 50
+}
+{
+  _id: 'Sierra Producciones',
+  resenas: 27,
+  cinco_estrellas: 0,
+  resena_mas_util: {
+    comentario: 'Mucha cola en la puerta',
+    votos: 39
+  },
+  calificacion_promedio: 3.07,
+  pct_cinco_estrellas: 0
+}
+{
+  _id: 'Selva Producciones',
+  resenas: 26,
+  cinco_estrellas: 0,
+  resena_mas_util: {
+    comentario: 'Gran ambiente',
+    votos: 37
+  },
+  calificacion_promedio: 3.04,
+  pct_cinco_estrellas: 0
+}
+{
+  _id: 'Lomas Producciones',
+  resenas: 27,
+  cinco_estrellas: 0,
+  resena_mas_util: {
+    comentario: 'Gran ambiente',
+    votos: 37
+  },
+  calificacion_promedio: 3,
+  pct_cinco_estrellas: 0
+}
+{
+  _id: 'Sur Producciones',
+  resenas: 27,
+  cinco_estrellas: 0,
+  resena_mas_util: {
+    comentario: 'Gran ambiente',
+    votos: 37
+  },
+  calificacion_promedio: 2.96,
+  pct_cinco_estrellas: 0
+}
+{
+  _id: 'Pacifico Producciones',
+  resenas: 27,
+  cinco_estrellas: 0,
+  resena_mas_util: {
+    comentario: 'Mucha cola en la puerta',
+    votos: 39
+  },
+  calificacion_promedio: 2.96,
+  pct_cinco_estrellas: 0
+}
+{
+  _id: 'Altiplano Producciones',
+  resenas: 26,
+  cinco_estrellas: 0,
+  resena_mas_util: {
+    comentario: 'Mucha cola en la puerta',
+    votos: 39
+  },
+  calificacion_promedio: 2.96,
+  pct_cinco_estrellas: 0
+}
+
+=== Consulta 3: franjas de 15 min con mas rechazos de QR por puerta ===
+{
+  rechazos: 210,
+  duplicados: 105,
+  dispositivos: [
+    'TAB-009',
+    'TAB-017'
+  ],
+  evento: 2,
+  puerta: 'P-3',
+  franja_lima: '2026-12-15 18:00'
+}
+{
+  rechazos: 210,
+  duplicados: 105,
+  dispositivos: [
+    'TAB-007',
+    'TAB-019'
+  ],
+  evento: 4,
+  puerta: 'P-3',
+  franja_lima: '2026-12-15 18:00'
+}
+{
+  rechazos: 210,
+  duplicados: 105,
+  dispositivos: [
+    'TAB-009',
+    'TAB-017'
+  ],
+  evento: 2,
+  puerta: 'P-1',
+  franja_lima: '2026-12-15 18:00'
+}
+{
+  rechazos: 210,
+  duplicados: 105,
+  dispositivos: [
+    'TAB-007',
+    'TAB-019'
+  ],
+  evento: 4,
+  puerta: 'P-2',
+  franja_lima: '2026-12-15 18:00'
+}
+{
+  rechazos: 210,
+  duplicados: 105,
+  dispositivos: [
+    'TAB-007',
+    'TAB-019'
+  ],
+  evento: 4,
+  puerta: 'P-1',
+  franja_lima: '2026-12-15 18:00'
+}
+{
+  rechazos: 210,
+  duplicados: 105,
+  dispositivos: [
+    'TAB-017',
+    'TAB-009'
+  ],
+  evento: 2,
+  puerta: 'P-2',
+  franja_lima: '2026-12-15 18:00'
+}
+{
+  rechazos: 210,
+  duplicados: 105,
+  dispositivos: [
+    'TAB-009',
+    'TAB-017'
+  ],
+  evento: 2,
+  puerta: 'P-3',
+  franja_lima: '2026-12-15 18:15'
+}
+{
+  rechazos: 210,
+  duplicados: 105,
+  dispositivos: [
+    'TAB-017',
+    'TAB-009'
+  ],
+  evento: 2,
+  puerta: 'P-1',
+  franja_lima: '2026-12-15 18:15'
+}
+{
+  rechazos: 210,
+  duplicados: 105,
+  dispositivos: [
+    'TAB-007',
+    'TAB-019'
+  ],
+  evento: 4,
+  puerta: 'P-1',
+  franja_lima: '2026-12-15 18:15'
+}
+{
+  rechazos: 210,
+  duplicados: 105,
+  dispositivos: [
+    'TAB-007',
+    'TAB-019'
+  ],
+  evento: 4,
+  puerta: 'P-2',
+  franja_lima: '2026-12-15 18:15'
+}
+
+=== Consulta 4: preferencias y gasto por macro-region y rango de edad ===
+{
+  _id: {
+    macro_region: 'CENTRO_ORIENTE',
+    rango_edad: '18-24'
+  },
+  categoria_favorita: 'CONCIERTO',
+  asistentes: 20,
+  gasto_promedio: 630
+}
+{
+  _id: {
+    macro_region: 'CENTRO_ORIENTE',
+    rango_edad: '25-34'
+  },
+  categoria_favorita: 'TEATRO',
+  asistentes: 20,
+  gasto_promedio: 720
+}
+{
+  _id: {
+    macro_region: 'CENTRO_ORIENTE',
+    rango_edad: '35-44'
+  },
+  categoria_favorita: 'CONCIERTO',
+  asistentes: 20,
+  gasto_promedio: 930
+}
+{
+  _id: {
+    macro_region: 'CENTRO_ORIENTE',
+    rango_edad: '45+'
+  },
+  categoria_favorita: 'OTRO',
+  asistentes: 20,
+  gasto_promedio: 1020
+}
+{
+  _id: {
+    macro_region: 'LIMA',
+    rango_edad: '18-24'
+  },
+  categoria_favorita: 'FESTIVAL',
+  asistentes: 20,
+  gasto_promedio: 210
+}
+{
+  _id: {
+    macro_region: 'LIMA',
+    rango_edad: '25-34'
+  },
+  categoria_favorita: 'TEATRO',
+  asistentes: 20,
+  gasto_promedio: 300
+}
+{
+  _id: {
+    macro_region: 'LIMA',
+    rango_edad: '35-44'
+  },
+  categoria_favorita: 'FESTIVAL',
+  asistentes: 20,
+  gasto_promedio: 510
+}
+{
+  _id: {
+    macro_region: 'LIMA',
+    rango_edad: '45+'
+  },
+  categoria_favorita: 'CULTURAL',
+  asistentes: 20,
+  gasto_promedio: 600
+}
+{
+  _id: {
+    macro_region: 'NORTE',
+    rango_edad: '18-24'
+  },
+  categoria_favorita: 'OTRO',
+  asistentes: 40,
+  gasto_promedio: 630
+}
+{
+  _id: {
+    macro_region: 'NORTE',
+    rango_edad: '25-34'
+  },
+  categoria_favorita: 'CONCIERTO',
+  asistentes: 20,
+  gasto_promedio: 780
+}
+{
+  _id: {
+    macro_region: 'NORTE',
+    rango_edad: '35-44'
+  },
+  categoria_favorita: 'OTRO',
+  asistentes: 40,
+  gasto_promedio: 480
+}
+{
+  _id: {
+    macro_region: 'NORTE',
+    rango_edad: '45+'
+  },
+  categoria_favorita: 'CULTURAL',
+  asistentes: 20,
+  gasto_promedio: 480
+}
+{
+  _id: {
+    macro_region: 'SUR',
+    rango_edad: '18-24'
+  },
+  categoria_favorita: 'TEATRO',
+  asistentes: 20,
+  gasto_promedio: 750
+}
+{
+  _id: {
+    macro_region: 'SUR',
+    rango_edad: '25-34'
+  },
+  categoria_favorita: 'FESTIVAL',
+  asistentes: 40,
+  gasto_promedio: 750
+}
+{
+  _id: {
+    macro_region: 'SUR',
+    rango_edad: '35-44'
+  },
+  categoria_favorita: 'CULTURAL',
+  asistentes: 20,
+  gasto_promedio: 750
+}
+{
+  _id: {
+    macro_region: 'SUR',
+    rango_edad: '45+'
+  },
+  categoria_favorita: 'FESTIVAL',
+  asistentes: 40,
+  gasto_promedio: 600
+}
+
+=== Complementaria: eventos cercanos ($geoNear) ===
+{
+  nombre: 'Noche de Teatro 2',
+  recinto: 'Teatro Central de Lima',
+  distancia_km: 0.9
+}
+{
+  nombre: 'Noche de Teatro 26',
+  recinto: 'Teatro Central de Lima',
+  distancia_km: 0.9
+}
+{
+  nombre: 'Stand Up Comedy 14',
+  recinto: 'Teatro Central de Lima',
+  distancia_km: 0.9
+}
+{
+  nombre: 'Stand Up Comedy 38',
+  recinto: 'Teatro Central de Lima',
+  distancia_km: 0.9
+}
+{
+  nombre: 'Festival Rock 1',
+  recinto: 'Arena Costa Verde',
+  distancia_km: 8.8
+}
+CODIGO_SALIDA=0
+Fri Dec  4 22:13:22 -05 2026
+[runner] duracion total: 0.6 s

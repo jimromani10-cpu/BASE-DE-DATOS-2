@@ -1,0 +1,15 @@
+Fri Dec  4 22:13:10 -05 2026
+=== PARTE A ===
+  eventos_catalogo: 400
+  perfiles_asistente: 400
+  resenas_evento: 400
+  telemetria_puerta: 400
+Cargando PARTE B (volumen para indices)...
+=== TOTAL ===
+  eventos_catalogo: 50400
+  perfiles_asistente: 100400
+  resenas_evento: 100400
+  telemetria_puerta: 200400
+CODIGO_SALIDA=0
+Fri Dec  4 22:13:21 -05 2026
+[runner] duracion total: 11.1 s

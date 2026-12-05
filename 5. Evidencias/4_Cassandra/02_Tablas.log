@@ -1,0 +1,14 @@
+Fri Dec  4 22:27:53 -05 2026
+
+Warning: Using a password on the command line interface can be insecure.
+Recommendation: use the credentials file to securely provide the password.
+
+Warning: Timezone defined and 'pytz' module for timezone conversion not installed. Timestamps will be displayed in UTC timezone.
+
+
+aforo_por_puerta           entradas_por_usuario    qr_token_activo
+alertas_fraude_por_evento  lecturas_qr_por_evento
+
+CODIGO_SALIDA=0
+Fri Dec  4 22:27:57 -05 2026
+[runner] duracion total: 4.4 s

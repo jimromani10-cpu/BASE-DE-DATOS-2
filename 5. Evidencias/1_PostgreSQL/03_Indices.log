@@ -1,0 +1,31 @@
+Fri Dec  4 10:04:55 PM -05 2026
+SET search_path TO eventope, public;
+SET
+CREATE INDEX IF NOT EXISTS idx_evento_publicado_fecha
+    ON evento_cultural (fecha_inicio)
+ WHERE estado = 'PUBLICADO';
+CREATE INDEX
+CREATE INDEX IF NOT EXISTS idx_trx_usuario_fecha
+    ON transaccion_compra (id_usuario, fecha_compra DESC);
+CREATE INDEX
+CREATE INDEX IF NOT EXISTS idx_acceso_evento_resultado
+    ON control_acceso_puerta (id_evento, resultado, fecha_hora);
+CREATE INDEX
+CREATE INDEX IF NOT EXISTS idx_usuario_email_lower
+    ON usuario (lower(email));
+CREATE INDEX
+SELECT tablename, indexname, indexdef
+  FROM pg_indexes
+ WHERE schemaname = 'eventope' AND indexname LIKE 'idx_%'
+ ORDER BY tablename, indexname;
+       tablename       |          indexname          |                                                                 indexdef                                                                  
+-----------------------+-----------------------------+-------------------------------------------------------------------------------------------------------------------------------------------
+ control_acceso_puerta | idx_acceso_evento_resultado | CREATE INDEX idx_acceso_evento_resultado ON eventope.control_acceso_puerta USING btree (id_evento, resultado, fecha_hora)
+ evento_cultural       | idx_evento_publicado_fecha  | CREATE INDEX idx_evento_publicado_fecha ON eventope.evento_cultural USING btree (fecha_inicio) WHERE ((estado)::text = 'PUBLICADO'::text)
+ transaccion_compra    | idx_trx_usuario_fecha       | CREATE INDEX idx_trx_usuario_fecha ON ONLY eventope.transaccion_compra USING btree (id_usuario, fecha_compra DESC)
+ usuario               | idx_usuario_email_lower     | CREATE INDEX idx_usuario_email_lower ON eventope.usuario USING btree (lower((email)::text))
+(4 rows)
+
+CODIGO_SALIDA=0
+Fri Dec  4 10:04:55 PM -05 2026
+[runner] duracion total: 0.1 s

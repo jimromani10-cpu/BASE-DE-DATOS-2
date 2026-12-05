@@ -1,0 +1,114 @@
+Fri Dec  4 22:08:09 -05 2026
+
+1 row created.
+
+Elapsed: 00:00:00.67
+
+1 row created.
+
+Elapsed: 00:00:00.00
+
+1 row created.
+
+Elapsed: 00:00:00.00
+
+Commit complete.
+
+Elapsed: 00:00:00.00
+
+PL/SQL procedure successfully completed.
+
+Elapsed: 00:00:00.04
+
+400 rows created.
+
+Elapsed: 00:00:00.35
+
+Commit complete.
+
+Elapsed: 00:00:00.00
+
+100 rows created.
+
+Elapsed: 00:00:00.01
+
+Commit complete.
+
+Elapsed: 00:00:00.00
+Ciclo historico completado para 400 eventos
+
+PL/SQL procedure successfully completed.
+
+Elapsed: 00:00:00.80
+
+TABLA			     FILAS
+----------------------- ----------
+organizador_fin 		12
+cuenta_bancaria 		12
+evento_fin		       440
+ventas_conciliadas	      1600
+liquidacion_organizador        400
+comprobante_electronico        400
+pago_liquidacion	       400
+devolucion_venta	       100
+
+8 rows selected.
+
+Elapsed: 00:00:00.03
+
+100000 rows created.
+
+Elapsed: 00:00:00.45
+
+Commit complete.
+
+Elapsed: 00:00:00.00
+
+1000 rows created.
+
+Elapsed: 00:00:00.00
+
+Commit complete.
+
+Elapsed: 00:00:00.01
+
+300000 rows created.
+
+Elapsed: 00:00:06.61
+
+Commit complete.
+
+Elapsed: 00:00:00.01
+
+200000 rows created.
+
+Elapsed: 00:00:05.87
+
+Commit complete.
+
+Elapsed: 00:00:00.00
+
+300000 rows created.
+
+Elapsed: 00:00:02.69
+
+Commit complete.
+
+Elapsed: 00:00:00.00
+
+PL/SQL procedure successfully completed.
+
+Elapsed: 00:00:02.91
+
+TABLA			     FILAS
+----------------------- ----------
+organizador_fin 	    100012
+evento_fin		      1440
+ventas_conciliadas	    301600
+liquidacion_organizador     200400
+comprobante_electronico     300400
+
+Elapsed: 00:00:00.02
+CODIGO_SALIDA=0
+Fri Dec  4 22:08:29 -05 2026
+[runner] duracion total: 20.6 s

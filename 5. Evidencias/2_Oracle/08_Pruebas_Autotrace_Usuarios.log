@@ -1,0 +1,574 @@
+Fri Dec  4 22:12:27 -05 2026
+################ 1. PROCEDIMIENTOS Y FUNCIONES ################
+--- Integrante 1: fn_calcular_comision (un monto por tramo)
+
+TRAMO_5PCT TRAMO_4PCT TRAMO_3PCT
+---------- ---------- ----------
+      1500	 4800	    7500
+
+--- Caso de error: monto negativo (se espera ORA-20001)
+SELECT fn_calcular_comision(-10) FROM dual
+       *
+ERROR at line 1:
+ORA-20001: Monto bruto invalido
+ORA-06512: at "EVENTOPE_FIN.FN_CALCULAR_COMISION", line 7
+
+
+--- Integrante 2: sp_generar_liquidacion (organizador 1, evento 1)
+
+PL/SQL procedure successfully completed.
+
+
+     V_LIQ
+----------
+    200401
+
+
+ID_LIQUIDACION MONTO_BRUTO   COMISION IGV_COMISION MONTO_NETO ESTADO
+-------------- ----------- ---------- ------------ ---------- ----------
+	200401	      2300	  115	      20.7     2164.3 GENERADA
+
+--- Caso de error: segunda ejecucion sin ventas pendientes (ORA-20010)
+BEGIN sp_generar_liquidacion(1, 1, :v_liq_err); END;
+
+*
+ERROR at line 1:
+ORA-20010: No hay ventas pendientes de liquidar para el evento
+ORA-06512: at "EVENTOPE_FIN.SP_GENERAR_LIQUIDACION", line 59
+ORA-06512: at "EVENTOPE_FIN.SP_GENERAR_LIQUIDACION", line 34
+ORA-06512: at line 1
+
+
+--- Integrante 3: sp_emitir_comprobante sobre la liquidacion anterior
+
+PL/SQL procedure successfully completed.
+
+
+TI SERI CORRELATIVO FECHA_EMISION      BASE_IMPONIBLE	     IGV      TOTAL ESTADO_SUN
+-- ---- ----------- ------------------ -------------- ---------- ---------- ----------
+01 F001 	401 04-DEC-26			  115	    20.7      135.7 ACEPTADO
+
+
+ESTADO
+----------
+APROBADA
+
+--- Caso de error: emitir otra vez (ORA-20020)
+BEGIN sp_emitir_comprobante(:v_liq, :v_comp_err); END;
+
+*
+ERROR at line 1:
+ORA-20020: La liquidacion no esta en estado GENERADA
+ORA-06512: at "EVENTOPE_FIN.SP_EMITIR_COMPROBANTE", line 42
+ORA-06512: at "EVENTOPE_FIN.SP_EMITIR_COMPROBANTE", line 16
+ORA-06512: at line 1
+
+
+--- Integrante 4: sp_registrar_pago_liquidacion
+
+PL/SQL procedure successfully completed.
+
+
+   ID_PAGO	MONTO NRO_OPERACION	   ESTADO     FECHA_PAGO
+---------- ---------- -------------------- ---------- ------------------
+       401     2164.3 OP-PRUEBA-0001	   PAGADA     04-DEC-26
+
+--- Caso de error: cuenta de otro organizador (ORA-20031)
+
+PL/SQL procedure successfully completed.
+
+
+PL/SQL procedure successfully completed.
+
+BEGIN sp_registrar_pago_liquidacion(:v_liq2, 1, 'OP-PRUEBA-0002', :v_pago2); END;
+
+*
+ERROR at line 1:
+ORA-20031: La cuenta no esta activa o no pertenece al organizador
+ORA-06512: at "EVENTOPE_FIN.SP_REGISTRAR_PAGO_LIQUIDACION", line 40
+ORA-06512: at "EVENTOPE_FIN.SP_REGISTRAR_PAGO_LIQUIDACION", line 23
+ORA-06512: at line 1
+
+
+################ 2. USUARIOS: inicio de sesion y privilegios ################
+
+USUARIO_CONECTADO														     VENTAS
+-------------------------------------------------------------------------------------------------------------------------------- ----------
+USR_ETL_CARGA															     301600
+
+--- Debe fallar (ORA-01031 / ORA-00942): el ETL no ve pagos
+SELECT COUNT(*) FROM eventope_fin.pago_liquidacion
+                                  *
+ERROR at line 1:
+ORA-00942: table or view does not exist
+
+
+
+USUARIO_CONECTADO														   COMISION
+-------------------------------------------------------------------------------------------------------------------------------- ----------
+USR_LIQUIDACIONES														       3200
+
+--- Debe fallar: no puede borrar ventas
+DELETE FROM eventope_fin.ventas_conciliadas WHERE ROWNUM = 1
+                         *
+ERROR at line 1:
+ORA-01031: insufficient privileges
+
+
+
+USUARIO_CONECTADO														 COMPROBANTES
+-------------------------------------------------------------------------------------------------------------------------------- ------------
+USR_FACTURACION 														       300402
+
+--- Debe fallar: no puede registrar pagos
+BEGIN eventope_fin.sp_registrar_pago_liquidacion(1, 1, 'NO-PERMITIDO', :v_x); END;
+
+      *
+ERROR at line 1:
+ORA-06550: line 1, column 7:
+PLS-00201: identifier 'EVENTOPE_FIN.SP_REGISTRAR_PAGO_LIQUIDACION' must be declared
+ORA-06550: line 1, column 7:
+PL/SQL: Statement ignored
+
+
+
+USUARIO_CONECTADO														      PAGOS TOTAL_PAGADO
+-------------------------------------------------------------------------------------------------------------------------------- ---------- ------------
+USR_TESORERIA																401	329632.3
+
+--- Debe fallar: no puede modificar comisiones
+UPDATE eventope_fin.plan_comision SET porcentaje = 3
+                    *
+ERROR at line 1:
+ORA-00942: table or view does not exist
+
+
+################ 3. INDICES: ANTES vs DESPUES ################
+
+Table dropped.
+
+
+Table created.
+
+
+Function created.
+
+
+Procedure created.
+
+No errors.
+---------- Indice 1 (Integrante 1): IDX_LIQ_ORG_ESTADO
+
+Index dropped.
+
+
+PL/SQL procedure successfully completed.
+
+--- ANTES (sin indice)
+
+  COUNT(*) SUM(MONTO_NETO)
+---------- ---------------
+	 0
+
+Elapsed: 00:00:00.01
+
+Execution Plan
+----------------------------------------------------------
+Plan hash value: 610697741
+
+----------------------------------------------------------------------------------------------
+| Id  | Operation	   | Name		     | Rows  | Bytes | Cost (%CPU)| Time     |
+----------------------------------------------------------------------------------------------
+|   0 | SELECT STATEMENT   |			     |	   1 |	  15 |	 377   (1)| 00:00:01 |
+|   1 |  SORT AGGREGATE    |			     |	   1 |	  15 |		  |	     |
+|*  2 |   TABLE ACCESS FULL| LIQUIDACION_ORGANIZADOR |	 333 |	4995 |	 377   (1)| 00:00:01 |
+----------------------------------------------------------------------------------------------
+
+Predicate Information (identified by operation id):
+---------------------------------------------------
+
+   2 - filter("ESTADO"='GENERADA' AND "ID_ORGANIZADOR"=2)
+
+
+Statistics
+----------------------------------------------------------
+	117  recursive calls
+	  4  db block gets
+       1407  consistent gets
+	  0  physical reads
+	804  redo size
+	653  bytes sent via SQL*Net to client
+	 52  bytes received via SQL*Net from client
+	  2  SQL*Net roundtrips to/from client
+	  5  sorts (memory)
+	  0  sorts (disk)
+	  1  rows processed
+
+
+Index created.
+
+Elapsed: 00:00:00.12
+
+PL/SQL procedure successfully completed.
+
+Elapsed: 00:00:00.21
+--- DESPUES (con indice)
+
+  COUNT(*) SUM(MONTO_NETO)
+---------- ---------------
+	 0
+
+Elapsed: 00:00:00.00
+
+Execution Plan
+----------------------------------------------------------
+Plan hash value: 2555355549
+
+----------------------------------------------------------------------------------------------------------------
+| Id  | Operation			     | Name		       | Rows  | Bytes | Cost (%CPU)| Time     |
+----------------------------------------------------------------------------------------------------------------
+|   0 | SELECT STATEMENT		     |			       |     1 |    15 |    35	 (0)| 00:00:01 |
+|   1 |  SORT AGGREGATE 		     |			       |     1 |    15 |	    |	       |
+|   2 |   TABLE ACCESS BY INDEX ROWID BATCHED| LIQUIDACION_ORGANIZADOR |   333 |  4995 |    35	 (0)| 00:00:01 |
+|*  3 |    INDEX RANGE SCAN		     | IDX_LIQ_ORG_ESTADO      |   333 |       |     3	 (0)| 00:00:01 |
+----------------------------------------------------------------------------------------------------------------
+
+Predicate Information (identified by operation id):
+---------------------------------------------------
+
+   3 - access("ID_ORGANIZADOR"=2 AND "ESTADO"='GENERADA')
+
+
+Statistics
+----------------------------------------------------------
+	 16  recursive calls
+	  4  db block gets
+	  9  consistent gets
+	  0  physical reads
+	852  redo size
+	653  bytes sent via SQL*Net to client
+	 52  bytes received via SQL*Net from client
+	  2  SQL*Net roundtrips to/from client
+	  0  sorts (memory)
+	  0  sorts (disk)
+	  1  rows processed
+
+IDX_LIQ_ORG_ESTADO | Tiempo ANTES: 1.761 ms | DESPUES: 0.010 ms | Mejora: 99.43 %
+
+PL/SQL procedure successfully completed.
+
+---------- Indice 2 (Integrante 2): IDX_ORGFIN_RAZON_UPPER
+
+Index dropped.
+
+
+PL/SQL procedure successfully completed.
+
+--- ANTES (sin indice)
+
+ID_ORGANIZADOR RUC	   RAZON_SOCIAL
+-------------- ----------- ------------------------------------------------------------------------------------------------------------------------------------------------------
+	 78777 20000077777 PRODUCTORA 77777 S.A.C.
+
+Elapsed: 00:00:00.01
+
+Execution Plan
+----------------------------------------------------------
+Plan hash value: 948852231
+
+-------------------------------------------------------------------------------------
+| Id  | Operation	  | Name	    | Rows  | Bytes | Cost (%CPU)| Time     |
+-------------------------------------------------------------------------------------
+|   0 | SELECT STATEMENT  |		    |  1000 | 41000 |	376   (1)| 00:00:01 |
+|*  1 |  TABLE ACCESS FULL| ORGANIZADOR_FIN |  1000 | 41000 |	376   (1)| 00:00:01 |
+-------------------------------------------------------------------------------------
+
+Predicate Information (identified by operation id):
+---------------------------------------------------
+
+   1 - filter(UPPER("RAZON_SOCIAL")='PRODUCTORA 77777 S.A.C.')
+
+
+Statistics
+----------------------------------------------------------
+	  8  recursive calls
+	  0  db block gets
+       1334  consistent gets
+	  0  physical reads
+	  0  redo size
+	767  bytes sent via SQL*Net to client
+	 52  bytes received via SQL*Net from client
+	  2  SQL*Net roundtrips to/from client
+	  0  sorts (memory)
+	  0  sorts (disk)
+	  1  rows processed
+
+
+Index created.
+
+Elapsed: 00:00:00.09
+
+PL/SQL procedure successfully completed.
+
+Elapsed: 00:00:00.14
+--- DESPUES (con indice)
+
+ID_ORGANIZADOR RUC	   RAZON_SOCIAL
+-------------- ----------- ------------------------------------------------------------------------------------------------------------------------------------------------------
+	 78777 20000077777 PRODUCTORA 77777 S.A.C.
+
+Elapsed: 00:00:00.01
+
+Execution Plan
+----------------------------------------------------------
+Plan hash value: 3415282194
+
+--------------------------------------------------------------------------------------------------------------
+| Id  | Operation			    | Name		     | Rows  | Bytes | Cost (%CPU)| Time     |
+--------------------------------------------------------------------------------------------------------------
+|   0 | SELECT STATEMENT		    |			     |	   1 |	  65 |	   4   (0)| 00:00:01 |
+|   1 |  TABLE ACCESS BY INDEX ROWID BATCHED| ORGANIZADOR_FIN	     |	   1 |	  65 |	   4   (0)| 00:00:01 |
+|*  2 |   INDEX RANGE SCAN		    | IDX_ORGFIN_RAZON_UPPER |	   1 |	     |	   3   (0)| 00:00:01 |
+--------------------------------------------------------------------------------------------------------------
+
+Predicate Information (identified by operation id):
+---------------------------------------------------
+
+   2 - access(UPPER("RAZON_SOCIAL")='PRODUCTORA 77777 S.A.C.')
+
+
+Statistics
+----------------------------------------------------------
+	  1  recursive calls
+	  0  db block gets
+	  5  consistent gets
+	  0  physical reads
+	  0  redo size
+	767  bytes sent via SQL*Net to client
+	 52  bytes received via SQL*Net from client
+	  2  SQL*Net roundtrips to/from client
+	  0  sorts (memory)
+	  0  sorts (disk)
+	  1  rows processed
+
+IDX_ORGFIN_RAZON_UPPER | Tiempo ANTES: 10.247 ms | DESPUES: 0.010 ms | Mejora: 99.90 %
+
+PL/SQL procedure successfully completed.
+
+---------- Indice 3 (Integrante 3): IDX_COMP_ORG_FECHA (LOCAL)
+
+Index dropped.
+
+
+PL/SQL procedure successfully completed.
+
+--- ANTES (sin indice)
+
+  COUNT(*) SUM(TOTAL)
+---------- ----------
+	 0
+
+Elapsed: 00:00:00.01
+
+Execution Plan
+----------------------------------------------------------
+Plan hash value: 2459038789
+
+-------------------------------------------------------------------------------------------------------------------
+| Id  | Operation		| Name			  | Rows  | Bytes | Cost (%CPU)| Time	  | Pstart| Pstop |
+-------------------------------------------------------------------------------------------------------------------
+|   0 | SELECT STATEMENT	|			  |	1 |    18 |   274   (0)| 00:00:01 |	  |	  |
+|   1 |  SORT AGGREGATE 	|			  |	1 |    18 |	       |	  |	  |	  |
+|   2 |   PARTITION RANGE SINGLE|			  |	1 |    18 |   274   (0)| 00:00:01 |    11 |    11 |
+|*  3 |    TABLE ACCESS FULL	| COMPROBANTE_ELECTRONICO |	1 |    18 |   274   (0)| 00:00:01 |    11 |    11 |
+-------------------------------------------------------------------------------------------------------------------
+
+Predicate Information (identified by operation id):
+---------------------------------------------------
+
+   3 - filter("ID_ORGANIZADOR"=5001 AND "FECHA_EMISION">=TO_DATE(' 2026-10-01 00:00:00', 'syyyy-mm-dd
+	      hh24:mi:ss') AND "FECHA_EMISION"<TO_DATE(' 2026-11-01 00:00:00', 'syyyy-mm-dd hh24:mi:ss'))
+
+
+Statistics
+----------------------------------------------------------
+	 11  recursive calls
+	  0  db block gets
+	284  consistent gets
+	  0  physical reads
+	  0  redo size
+	648  bytes sent via SQL*Net to client
+	 52  bytes received via SQL*Net from client
+	  2  SQL*Net roundtrips to/from client
+	  0  sorts (memory)
+	  0  sorts (disk)
+	  1  rows processed
+
+
+Index created.
+
+Elapsed: 00:00:00.21
+
+PL/SQL procedure successfully completed.
+
+Elapsed: 00:00:01.87
+--- DESPUES (con indice)
+
+  COUNT(*) SUM(TOTAL)
+---------- ----------
+	 0
+
+Elapsed: 00:00:00.01
+
+Execution Plan
+----------------------------------------------------------
+Plan hash value: 3538254349
+
+---------------------------------------------------------------------------------------------------------------------------------------
+| Id  | Operation				    | Name		      | Rows  | Bytes | Cost (%CPU)| Time     | Pstart| Pstop |
+---------------------------------------------------------------------------------------------------------------------------------------
+|   0 | SELECT STATEMENT			    |			      |     1 |    18 |     3	(0)| 00:00:01 |       |       |
+|   1 |  SORT AGGREGATE 			    |			      |     1 |    18 | 	   |	      |       |       |
+|   2 |   PARTITION RANGE SINGLE		    |			      |     1 |    18 |     3	(0)| 00:00:01 |    11 |    11 |
+|   3 |    TABLE ACCESS BY LOCAL INDEX ROWID BATCHED| COMPROBANTE_ELECTRONICO |     1 |    18 |     3	(0)| 00:00:01 |    11 |    11 |
+|*  4 |     INDEX RANGE SCAN			    | IDX_COMP_ORG_FECHA      |     1 |       |     2	(0)| 00:00:01 |    11 |    11 |
+---------------------------------------------------------------------------------------------------------------------------------------
+
+Predicate Information (identified by operation id):
+---------------------------------------------------
+
+   4 - access("ID_ORGANIZADOR"=5001 AND "FECHA_EMISION">=TO_DATE(' 2026-10-01 00:00:00', 'syyyy-mm-dd hh24:mi:ss') AND
+	      "FECHA_EMISION"<TO_DATE(' 2026-11-01 00:00:00', 'syyyy-mm-dd hh24:mi:ss'))
+
+
+Statistics
+----------------------------------------------------------
+	  5  recursive calls
+	  0  db block gets
+	  4  consistent gets
+	  0  physical reads
+	  0  redo size
+	648  bytes sent via SQL*Net to client
+	 52  bytes received via SQL*Net from client
+	  2  SQL*Net roundtrips to/from client
+	  0  sorts (memory)
+	  0  sorts (disk)
+	  1  rows processed
+
+IDX_COMP_ORG_FECHA | Tiempo ANTES: 0.543 ms | DESPUES: 0.023 ms | Mejora: 95.76 %
+
+PL/SQL procedure successfully completed.
+
+---------- Indice 4 (Integrante 4): IDX_VENTAS_EVENTO_LIQ (GLOBAL)
+
+Index dropped.
+
+
+PL/SQL procedure successfully completed.
+
+--- ANTES (sin indice)
+
+  COUNT(*) SUM(MONTO_BRUTO)
+---------- ----------------
+       300	     148500
+
+Elapsed: 00:00:00.01
+
+Execution Plan
+----------------------------------------------------------
+Plan hash value: 640150691
+
+----------------------------------------------------------------------------------------------------------
+| Id  | Operation	    | Name		 | Rows  | Bytes | Cost (%CPU)| Time	 | Pstart| Pstop |
+----------------------------------------------------------------------------------------------------------
+|   0 | SELECT STATEMENT    |			 |     1 |    10 |  1095   (1)| 00:00:01 |	 |	 |
+|   1 |  SORT AGGREGATE     |			 |     1 |    10 |	      | 	 |	 |	 |
+|   2 |   PARTITION LIST ALL|			 |   209 |  2090 |  1095   (1)| 00:00:01 |     1 |     5 |
+|*  3 |    TABLE ACCESS FULL| VENTAS_CONCILIADAS |   209 |  2090 |  1095   (1)| 00:00:01 |     1 |     5 |
+----------------------------------------------------------------------------------------------------------
+
+Predicate Information (identified by operation id):
+---------------------------------------------------
+
+   3 - filter("ID_EVENTO"=2500 AND "ID_LIQUIDACION" IS NULL)
+
+
+Statistics
+----------------------------------------------------------
+	 14  recursive calls
+	  0  db block gets
+       1992  consistent gets
+	  0  physical reads
+	  0  redo size
+	658  bytes sent via SQL*Net to client
+	 52  bytes received via SQL*Net from client
+	  2  SQL*Net roundtrips to/from client
+	  0  sorts (memory)
+	  0  sorts (disk)
+	  1  rows processed
+
+
+Index created.
+
+Elapsed: 00:00:00.20
+
+PL/SQL procedure successfully completed.
+
+Elapsed: 00:00:00.83
+--- DESPUES (con indice)
+
+  COUNT(*) SUM(MONTO_BRUTO)
+---------- ----------------
+       300	     148500
+
+Elapsed: 00:00:00.00
+
+Execution Plan
+----------------------------------------------------------
+Plan hash value: 8346171
+
+-------------------------------------------------------------------------------------------------------------------------------------
+| Id  | Operation				    | Name		    | Rows  | Bytes | Cost (%CPU)| Time     | Pstart| Pstop |
+-------------------------------------------------------------------------------------------------------------------------------------
+|   0 | SELECT STATEMENT			    |			    |	  1 |	 10 |	211   (0)| 00:00:01 |	    |	    |
+|   1 |  SORT AGGREGATE 			    |			    |	  1 |	 10 |		 |	    |	    |	    |
+|   2 |   TABLE ACCESS BY GLOBAL INDEX ROWID BATCHED| VENTAS_CONCILIADAS    |	209 |  2090 |	211   (0)| 00:00:01 | ROWID | ROWID |
+|*  3 |    INDEX RANGE SCAN			    | IDX_VENTAS_EVENTO_LIQ |	209 |	    |	  3   (0)| 00:00:01 |	    |	    |
+-------------------------------------------------------------------------------------------------------------------------------------
+
+Predicate Information (identified by operation id):
+---------------------------------------------------
+
+   3 - access("ID_EVENTO"=2500 AND "ID_LIQUIDACION" IS NULL)
+
+
+Statistics
+----------------------------------------------------------
+	  8  recursive calls
+	  0  db block gets
+	306  consistent gets
+	  0  physical reads
+	  0  redo size
+	658  bytes sent via SQL*Net to client
+	 52  bytes received via SQL*Net from client
+	  2  SQL*Net roundtrips to/from client
+	  0  sorts (memory)
+	  0  sorts (disk)
+	  1  rows processed
+
+IDX_VENTAS_EVENTO_LIQ | Tiempo ANTES: 2.576 ms | DESPUES: 0.128 ms | Mejora: 95.03 %
+
+PL/SQL procedure successfully completed.
+
+################ RESUMEN DE INDICES (copiar al informe) ################
+
+INDICE			  AUTOR 				ANTES_MS DESPUES_MS MEJORA_PCT
+------------------------- ----------------------------------- ---------- ---------- ----------
+IDX_LIQ_ORG_ESTADO	  ROMANI PARIONA, JIM MENLY		   1.761	.01	 99.43
+IDX_ORGFIN_RAZON_UPPER	  GUTIERREZ MENDOZA, ANGIE CELESTE	  10.247	.01	  99.9
+IDX_COMP_ORG_FECHA	  PAICO LAZARO, SAMUEL JESUS		    .543       .023	 95.76
+IDX_VENTAS_EVENTO_LIQ	  CURI MAYTA, CARSON JOSE		   2.576       .128	 95.03
+
+CODIGO_SALIDA=0
+Fri Dec  4 22:12:40 -05 2026
+[runner] duracion total: 13.8 s

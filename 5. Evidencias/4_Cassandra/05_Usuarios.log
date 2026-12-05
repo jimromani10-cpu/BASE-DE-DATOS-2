@@ -1,0 +1,56 @@
+Fri Dec  4 22:28:06 -05 2026
+
+Warning: Using a password on the command line interface can be insecure.
+Recommendation: use the credentials file to securely provide the password.
+
+Warning: Timezone defined and 'pytz' module for timezone conversion not installed. Timestamps will be displayed in UTC timezone.
+
+
+ role                 | super | login | options | datacenters
+----------------------+-------+-------+---------+-------------
+        analista_cass | False |  True |        {} |         ALL
+       app_movil_cass | False |  True |        {} |         ALL
+      app_puerta_cass | False |  True |        {} |         ALL
+            cassandra |  True |  True |        {} |         ALL
+         dba_eventope |  True |  True |        {} |         ALL
+ operador_backup_cass | False |  True |        {} |         ALL
+         rol_analista | False | False |        {} |         ALL
+        rol_app_movil | False | False |        {} |         ALL
+       rol_app_puerta | False | False |        {} |         ALL
+           rol_backup | False | False |        {} |         ALL
+
+(10 rows)
+
+ role          | username      | resource                                 | permission
+---------------+---------------+------------------------------------------+------------
+ rol_app_movil | rol_app_movil | <table eventope_ks.entradas_por_usuario> |     SELECT
+ rol_app_movil | rol_app_movil |      <table eventope_ks.qr_token_activo> |     SELECT
+ rol_app_movil | rol_app_movil |      <table eventope_ks.qr_token_activo> |     MODIFY
+
+(3 rows)
+
+ role           | username       | resource                                      | permission
+----------------+----------------+-----------------------------------------------+------------
+ rol_app_puerta | rol_app_puerta |          <table eventope_ks.aforo_por_puerta> |     MODIFY
+ rol_app_puerta | rol_app_puerta | <table eventope_ks.alertas_fraude_por_evento> |     MODIFY
+ rol_app_puerta | rol_app_puerta |    <table eventope_ks.lecturas_qr_por_evento> |     MODIFY
+ rol_app_puerta | rol_app_puerta |           <table eventope_ks.qr_token_activo> |     SELECT
+
+(4 rows)
+
+ role         | username     | resource                       | permission
+--------------+--------------+--------------------------------+------------
+ rol_analista | rol_analista |         <keyspace eventope_ks> |     SELECT
+ rol_analista | rol_analista | <all functions in eventope_ks> |    EXECUTE
+
+(2 rows)
+
+ role       | username   | resource               | permission
+------------+------------+------------------------+------------
+ rol_backup | rol_backup | <keyspace eventope_ks> |     SELECT
+ rol_backup | rol_backup |            <all roles> |   DESCRIBE
+
+(2 rows)
+CODIGO_SALIDA=0
+Fri Dec  4 22:28:07 -05 2026
+[runner] duracion total: 1.0 s

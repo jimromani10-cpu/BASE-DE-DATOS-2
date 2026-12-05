@@ -1,0 +1,292 @@
+Fri Dec  4 22:28:11 -05 2026
+Fri Dec  4 22:28:11 -05 2026
+
+================ A) USUARIOS: INICIO DE SESION Y PERMISOS ================
+--- [app_movil_cass] lee sus entradas (debe PERMITIR)
+    CQL: SELECT nombre_evento, zona, estado FROM eventope_ks.entradas_por_usuario WHERE id_usuario = 1;
+    RESULTADO: PERMITIDO
+      
+      Warning: Using a password on the command line interface can be insecure.
+      Recommendation: use the credentials file to securely provide the password.
+      
+      Warning: Timezone defined and 'pytz' module for timezone conversion not installed. Timestamps will be displayed in UTC timezone.
+      
+      Consistency level set to LOCAL_ONE.
+      
+       nombre_evento   | zona | estado
+      -----------------+------+--------
+       Festival Rock 1 |  VIP |  USADA
+      
+--- [app_movil_cass] lee lecturas de puerta (debe DENEGAR)
+    CQL: SELECT * FROM eventope_ks.lecturas_qr_por_evento WHERE id_evento = 1 AND fecha = '2026-12-15';
+    RESULTADO: DENEGADO -> Unauthorized: Error from server: code=2100 [Unauthorized] message="User app_movil_cass has no SELECT permission on <table eventope_ks.lecturas_qr_por_evento> or
+--- [app_puerta_cass] registra lectura de prueba en evento 9999 (debe PERMITIR)
+    CQL: INSERT INTO eventope_ks.lecturas_qr_por_evento (id_evento, fecha, fecha_hora, id_lectura, id_entrada, id_puerta, id_dispositivo, resultado, latencia_ms) VALUES (9999, '2026-12-15', toTimestamp(now()), now(), 'PRUEBA', 'P-1', 'TAB-000', 'VALIDO', 100);
+    RESULTADO: PERMITIDO
+      
+      Warning: Using a password on the command line interface can be insecure.
+      Recommendation: use the credentials file to securely provide the password.
+      
+      Warning: Timezone defined and 'pytz' module for timezone conversion not installed. Timestamps will be displayed in UTC timezone.
+      
+      Consistency level set to LOCAL_ONE.
+--- [app_puerta_cass] lee entradas de asistentes (debe DENEGAR)
+    CQL: SELECT * FROM eventope_ks.entradas_por_usuario WHERE id_usuario = 1;
+    RESULTADO: DENEGADO -> Unauthorized: Error from server: code=2100 [Unauthorized] message="User app_puerta_cass has no SELECT permission on <table eventope_ks.entradas_por_usuario> or 
+--- [analista_cass] ejecuta UDA sobre el evento 1 (debe PERMITIR)
+    CQL: SELECT eventope_ks.uda_conteo_por_resultado(resultado) FROM eventope_ks.lecturas_qr_por_evento WHERE id_evento = 1 AND fecha = '2026-12-15';
+    RESULTADO: PERMITIDO
+      
+      Warning: Using a password on the command line interface can be insecure.
+      Recommendation: use the credentials file to securely provide the password.
+      
+      Warning: Timezone defined and 'pytz' module for timezone conversion not installed. Timestamps will be displayed in UTC timezone.
+      
+      Consistency level set to LOCAL_ONE.
+      
+       eventope_ks.uda_conteo_por_resultado(resultado)
+      -------------------------------------------------
+        {'DUPLICADO': 2, 'QR_VENCIDO': 1, 'VALIDO': 7}
+      
+--- [analista_cass] inserta una alerta (debe DENEGAR)
+    CQL: INSERT INTO eventope_ks.alertas_fraude_por_evento (id_evento, fecha_hora, id_entrada, motivo) VALUES (1, toTimestamp(now()), 'X', 'PRUEBA');
+    RESULTADO: DENEGADO -> Unauthorized: Error from server: code=2100 [Unauthorized] message="User analista_cass has no MODIFY permission on <table eventope_ks.alertas_fraude_por_evento> 
+--- [operador_backup_cass] cuenta tokens para respaldo (debe PERMITIR)
+    CQL: SELECT COUNT(*) FROM eventope_ks.qr_token_activo;
+    RESULTADO: PERMITIDO
+      
+      Warning: Using a password on the command line interface can be insecure.
+      Recommendation: use the credentials file to securely provide the password.
+      
+      Warning: Timezone defined and 'pytz' module for timezone conversion not installed. Timestamps will be displayed in UTC timezone.
+      
+      Consistency level set to LOCAL_ONE.
+      
+       count
+      -------
+         101
+      
+--- [operador_backup_cass] vacia la tabla de aforo (debe DENEGAR)
+    CQL: TRUNCATE eventope_ks.aforo_por_puerta;
+    RESULTADO: DENEGADO -> Unauthorized: Error from server: code=2100 [Unauthorized] message="User operador_backup_cass has no MODIFY permission on <table eventope_ks.aforo_por_puerta> or
+--- [app_movil_cass] inicio de sesion con clave incorrecta (debe DENEGAR)
+    CQL: SELECT now() FROM system.local;
+    RESULTADO: DENEGADO -> AuthenticationFailed('Failed to authenticate to 127.0.0.1:9042: Error from server: code=0100 [Bad credentials] message="Provided username app_movil_cass and/or 
+
+Warning: Using a password on the command line interface can be insecure.
+Recommendation: use the credentials file to securely provide the password.
+
+Warning: Timezone defined and 'pytz' module for timezone conversion not installed. Timestamps will be displayed in UTC timezone.
+
+
+================ B) CARGA MASIVA (Parte B - datos de prueba) ================
+  100000 /tmp/s/bulk_alertas.csv
+  100000 /tmp/s/bulk_entradas.csv
+  200000 /tmp/s/bulk_lecturas.csv
+  400000 total
+
+Warning: Using a password on the command line interface can be insecure.
+Recommendation: use the credentials file to securely provide the password.
+
+Warning: Timezone defined and 'pytz' module for timezone conversion not installed. Timestamps will be displayed in UTC timezone.
+
+Starting copy of eventope_ks.entradas_por_usuario with columns [id_usuario, fecha_compra, id_entrada, id_evento, nombre_evento, zona, precio, estado, codigo_serie].
+Processed: 2000 rows; Rate:    2462 rows/s; Avg. rate:    2462 rows/sProcessed: 18000 rows; Rate:   30142 rows/s; Avg. rate:   16527 rows/sProcessed: 42000 rows; Rate:   51301 rows/s; Avg. rate:   29570 rows/sProcessed: 60000 rows; Rate:   57531 rows/s; Avg. rate:   35239 rows/sProcessed: 94000 rows; Rate:   95014 rows/s; Avg. rate:   47977 rows/sProcessed: 100000 rows; Rate:   59452 rows/s; Avg. rate:   45240 rows/sProcessed: 100000 rows; Rate:   29726 rows/s; Avg. rate:   43163 rows/s
+100000 rows imported from 1 files in 0 day, 0 hour, 0 minute, and 2.317 seconds (0 skipped).
+
+Warning: Using a password on the command line interface can be insecure.
+Recommendation: use the credentials file to securely provide the password.
+
+Warning: Timezone defined and 'pytz' module for timezone conversion not installed. Timestamps will be displayed in UTC timezone.
+
+Starting copy of eventope_ks.lecturas_qr_por_evento with columns [id_evento, fecha, fecha_hora, id_lectura, id_entrada, id_puerta, id_dispositivo, resultado, latencia_ms].
+Processed: 2000 rows; Rate:    2053 rows/s; Avg. rate:    2053 rows/sProcessed: 10000 rows; Rate:   15710 rows/s; Avg. rate:    8022 rows/sProcessed: 26000 rows; Rate:   34050 rows/s; Avg. rate:   16753 rows/sProcessed: 46000 rows; Rate:   50489 rows/s; Avg. rate:   24855 rows/sProcessed: 52000 rows; Rate:   33983 rows/s; Avg. rate:   23700 rows/sProcessed: 72000 rows; Rate:   55952 rows/s; Avg. rate:   29379 rows/sProcessed: 94000 rows; Rate:   64613 rows/s; Avg. rate:   34170 rows/sProcessed: 100000 rows; Rate:   42934 rows/s; Avg. rate:   32968 rows/sProcessed: 110000 rows; Rate:   39905 rows/s; Avg. rate:   33289 rows/sProcessed: 132000 rows; Rate:   61687 rows/s; Avg. rate:   36996 rows/sProcessed: 148000 rows; Rate:   61036 rows/s; Avg. rate:   38612 rows/sProcessed: 160000 rows; Rate:   53060 rows/s; Avg. rate:   39033 rows/sProcessed: 170000 rows; Rate:   42005 rows/s; Avg. rate:   38442 rows/sProcessed: 186000 rows; Rate:   52060 rows/s; Avg. rate:   39745 rows/sProcessed: 200000 rows; Rate:   49070 rows/s; Avg. rate:   40131 rows/sProcessed: 200000 rows; Rate:   24535 rows/s; Avg. rate:   39292 rows/s
+200000 rows imported from 1 files in 0 day, 0 hour, 0 minute, and 5.090 seconds (0 skipped).
+
+Warning: Using a password on the command line interface can be insecure.
+Recommendation: use the credentials file to securely provide the password.
+
+Warning: Timezone defined and 'pytz' module for timezone conversion not installed. Timestamps will be displayed in UTC timezone.
+
+Starting copy of eventope_ks.alertas_fraude_por_evento with columns [id_evento, fecha_hora, id_entrada, motivo, id_puerta, id_dispositivo, severidad].
+Processed: 2000 rows; Rate:    6358 rows/s; Avg. rate:    6357 rows/sProcessed: 8000 rows; Rate:   14421 rows/s; Avg. rate:   13760 rows/sProcessed: 32000 rows; Rate:   55042 rows/s; Avg. rate:   38448 rows/sProcessed: 58000 rows; Rate:   76644 rows/s; Avg. rate:   52874 rows/sProcessed: 100000 rows; Rate:  109845 rows/s; Avg. rate:   71913 rows/sProcessed: 100000 rows; Rate:   54922 rows/s; Avg. rate:   66839 rows/s
+100000 rows imported from 1 files in 0 day, 0 hour, 0 minute, and 1.496 seconds (0 skipped).
+
+================ C) DEMOSTRACION DE INDICES (TRACING) ================
+
+------------------------------------------------------------------
+Integrante: ROMANI PARIONA, JIM MENLY   Indice: idx_entrada_estado
+Consulta  : SELECT id_usuario, id_entrada, nombre_evento FROM entradas_por_usuario WHERE estado = 'ANULADA';
+
+Warning: Using a password on the command line interface can be insecure.
+Recommendation: use the credentials file to securely provide the password.
+
+Warning: Timezone defined and 'pytz' module for timezone conversion not installed. Timestamps will be displayed in UTC timezone.
+
+>> ANTES (sin indice, requiere ALLOW FILTERING = recorrido completo):
+(540 rows)
+                                           Executing seq scan across 2 sstables for (min(-9223372036854775808), min(-9223372036854775808)] [ReadStage-2] | 2026-12-04 22:28:31.279003 | 172.20.0.2 |           1222 | 127.0.0.1
+                                                                                               Read 100400 live rows and 0 tombstone cells [ReadStage-2] | 2026-12-04 22:28:31.430000 | 172.20.0.2 |         152347 | 127.0.0.1
+                                                                                                                                        Request complete | 2026-12-04 22:28:31.435040 | 172.20.0.2 |         157040 | 127.0.0.1
+
+Warning: Using a password on the command line interface can be insecure.
+Recommendation: use the credentials file to securely provide the password.
+
+Warning: Timezone defined and 'pytz' module for timezone conversion not installed. Timestamps will be displayed in UTC timezone.
+
+
+Warning: Using a password on the command line interface can be insecure.
+Recommendation: use the credentials file to securely provide the password.
+
+Warning: Timezone defined and 'pytz' module for timezone conversion not installed. Timestamps will be displayed in UTC timezone.
+
+
+Warning: Using a password on the command line interface can be insecure.
+Recommendation: use the credentials file to securely provide the password.
+
+Warning: Timezone defined and 'pytz' module for timezone conversion not installed. Timestamps will be displayed in UTC timezone.
+
+>> DESPUES (con indice idx_entrada_estado):
+                                                                                   Bloom filter allows skipping sstable 1 [ReadStage-4] | 2026-12-04 22:28:37.192019 | 172.20.0.2 |          46977 | 127.0.0.1
+                                                                                              Key cache hit for sstable 2 [ReadStage-4] | 2026-12-04 22:28:37.192028 | 172.20.0.2 |          47039 | 127.0.0.1
+                                                                 Executing single-partition query on entradas_por_usuario [ReadStage-4] | 2026-12-04 22:28:37.192035 | 172.20.0.2 |          47131 | 127.0.0.1
+                                                                                              Key cache hit for sstable 2 [ReadStage-4] | 2026-12-04 22:28:37.192042 | 172.20.0.2 |          47219 | 127.0.0.1
+                                                                                             Acquiring sstable references [ReadStage-4] | 2026-12-04 22:28:37.192050 | 172.20.0.2 |          47312 | 127.0.0.1
+                                                                 Executing single-partition query on entradas_por_usuario [ReadStage-4] | 2026-12-04 22:28:37.192058 | 172.20.0.2 |          47394 | 127.0.0.1
+                                                                                              Key cache hit for sstable 1 [ReadStage-4] | 2026-12-04 22:28:37.192080 | 172.20.0.2 |          47565 | 127.0.0.1
+                                                                                                                       Request complete | 2026-12-04 22:28:37.194418 | 172.20.0.2 |          49418 | 127.0.0.1
+RESULTADO | idx_entrada_estado         | ROMANI PARIONA, JIM MENLY          | filas=540   | ANTES=   127.52 ms | DESPUES=    29.15 ms | MEJORA=  77.1 %
+
+------------------------------------------------------------------
+Integrante: GUTIERREZ MENDOZA, ANGIE CELESTE   Indice: idx_lectura_resultado
+Consulta  : SELECT id_evento, fecha_hora, id_entrada FROM lecturas_qr_por_evento WHERE resultado = 'BLOQUEADO';
+
+Warning: Using a password on the command line interface can be insecure.
+Recommendation: use the credentials file to securely provide the password.
+
+Warning: Timezone defined and 'pytz' module for timezone conversion not installed. Timestamps will be displayed in UTC timezone.
+
+>> ANTES (sin indice, requiere ALLOW FILTERING = recorrido completo):
+(1000 rows)
+                                              Executing seq scan across 2 sstables for (min(-9223372036854775808), min(-9223372036854775808)] [ReadStage-3] | 2026-12-04 22:28:43.516004 | 172.20.0.2 |            976 | 127.0.0.1
+                                                                                                  Read 200400 live rows and 0 tombstone cells [ReadStage-3] | 2026-12-04 22:28:43.740000 | 172.20.0.2 |         224295 | 127.0.0.1
+                                                                                                                                           Request complete | 2026-12-04 22:28:43.740442 | 172.20.0.2 |         225442 | 127.0.0.1
+
+Warning: Using a password on the command line interface can be insecure.
+Recommendation: use the credentials file to securely provide the password.
+
+Warning: Timezone defined and 'pytz' module for timezone conversion not installed. Timestamps will be displayed in UTC timezone.
+
+
+Warning: Using a password on the command line interface can be insecure.
+Recommendation: use the credentials file to securely provide the password.
+
+Warning: Timezone defined and 'pytz' module for timezone conversion not installed. Timestamps will be displayed in UTC timezone.
+
+
+Warning: Using a password on the command line interface can be insecure.
+Recommendation: use the credentials file to securely provide the password.
+
+Warning: Timezone defined and 'pytz' module for timezone conversion not installed. Timestamps will be displayed in UTC timezone.
+
+>> DESPUES (con indice idx_lectura_resultado):
+                                                                   Executing single-partition query on lecturas_qr_por_evento [ReadStage-1] | 2026-12-04 22:28:50.016005 | 172.20.0.2 |           1674 | 127.0.0.1
+                                                                                                 Acquiring sstable references [ReadStage-1] | 2026-12-04 22:28:50.016006 | 172.20.0.2 |           1695 | 127.0.0.1
+                                                                                                    Merging memtable contents [ReadStage-1] | 2026-12-04 22:28:50.016007 | 172.20.0.2 |           1702 | 127.0.0.1
+                                                                                                  Key cache hit for sstable 6 [ReadStage-1] | 2026-12-04 22:28:50.017000 | 172.20.0.2 |           2287 | 127.0.0.1
+                                                                                                  Key cache hit for sstable 5 [ReadStage-1] | 2026-12-04 22:28:50.021000 | 172.20.0.2 |           6201 | 127.0.0.1
+                                                                                    Read 1000 live rows and 0 tombstone cells [ReadStage-1] | 2026-12-04 22:28:50.025000 | 172.20.0.2 |           9927 | 127.0.0.1
+                                                                                    Merged data from memtables and 1 sstables [ReadStage-1] | 2026-12-04 22:28:50.025001 | 172.20.0.2 |           9963 | 127.0.0.1
+                                                                                                                           Request complete | 2026-12-04 22:28:50.025905 | 172.20.0.2 |          10905 | 127.0.0.1
+RESULTADO | idx_lectura_resultado      | GUTIERREZ MENDOZA, ANGIE CELESTE   | filas=1000  | ANTES=   204.73 ms | DESPUES=     8.56 ms | MEJORA=  95.8 %
+
+------------------------------------------------------------------
+Integrante: PAICO LAZARO, SAMUEL JESUS   Indice: idx_alerta_motivo
+Consulta  : SELECT id_evento, fecha_hora, id_entrada FROM alertas_fraude_por_evento WHERE motivo = 'CLONACION';
+
+Warning: Using a password on the command line interface can be insecure.
+Recommendation: use the credentials file to securely provide the password.
+
+Warning: Timezone defined and 'pytz' module for timezone conversion not installed. Timestamps will be displayed in UTC timezone.
+
+>> ANTES (sin indice, requiere ALLOW FILTERING = recorrido completo):
+(600 rows)
+                                              Executing seq scan across 3 sstables for (min(-9223372036854775808), min(-9223372036854775808)] [ReadStage-1] | 2026-12-04 22:28:56.352000 | 172.20.0.2 |           1103 | 127.0.0.1
+                                                                                                  Read 100400 live rows and 0 tombstone cells [ReadStage-1] | 2026-12-04 22:28:56.442000 | 172.20.0.2 |          91720 | 127.0.0.1
+                                                                                                                                           Request complete | 2026-12-04 22:28:56.442614 | 172.20.0.2 |          92614 | 127.0.0.1
+
+Warning: Using a password on the command line interface can be insecure.
+Recommendation: use the credentials file to securely provide the password.
+
+Warning: Timezone defined and 'pytz' module for timezone conversion not installed. Timestamps will be displayed in UTC timezone.
+
+
+Warning: Using a password on the command line interface can be insecure.
+Recommendation: use the credentials file to securely provide the password.
+
+Warning: Timezone defined and 'pytz' module for timezone conversion not installed. Timestamps will be displayed in UTC timezone.
+
+>> DESPUES (con indice idx_alerta_motivo):
+                                                                                                 Key cache hit for sstable 1 [ReadStage-1] | 2026-12-04 22:28:59.586087 | 172.20.0.2 |           5932 | 127.0.0.1
+                                                               Executing single-partition query on alertas_fraude_por_evento [ReadStage-1] | 2026-12-04 22:28:59.586088 | 172.20.0.2 |           5945 | 127.0.0.1
+                                                                                                Acquiring sstable references [ReadStage-1] | 2026-12-04 22:28:59.586089 | 172.20.0.2 |           5948 | 127.0.0.1
+                                                                                                   Merging memtable contents [ReadStage-1] | 2026-12-04 22:28:59.586090 | 172.20.0.2 |           5953 | 127.0.0.1
+                                                                                                 Key cache hit for sstable 1 [ReadStage-1] | 2026-12-04 22:28:59.586091 | 172.20.0.2 |           5957 | 127.0.0.1
+                                                                                    Read 600 live rows and 0 tombstone cells [ReadStage-1] | 2026-12-04 22:28:59.586092 | 172.20.0.2 |           5979 | 127.0.0.1
+                                                                                   Merged data from memtables and 1 sstables [ReadStage-1] | 2026-12-04 22:28:59.586093 | 172.20.0.2 |           5984 | 127.0.0.1
+                                                                                                                          Request complete | 2026-12-04 22:28:59.586704 | 172.20.0.2 |           6704 | 127.0.0.1
+RESULTADO | idx_alerta_motivo          | PAICO LAZARO, SAMUEL JESUS         | filas=600   | ANTES=    97.04 ms | DESPUES=     6.02 ms | MEJORA=  93.8 %
+
+------------------------------------------------------------------
+Integrante: CURI MAYTA, CARSON JOSE   Indice: idx_lectura_dispositivo
+Consulta  : SELECT id_evento, fecha_hora, resultado FROM lecturas_qr_por_evento WHERE id_dispositivo = 'TAB-999';
+
+Warning: Using a password on the command line interface can be insecure.
+Recommendation: use the credentials file to securely provide the password.
+
+Warning: Timezone defined and 'pytz' module for timezone conversion not installed. Timestamps will be displayed in UTC timezone.
+
+>> ANTES (sin indice, requiere ALLOW FILTERING = recorrido completo):
+(400 rows)
+                                                Executing seq scan across 2 sstables for (min(-9223372036854775808), min(-9223372036854775808)] [ReadStage-1] | 2026-12-04 22:29:05.337001 | 172.20.0.2 |           1469 | 127.0.0.1
+                                                                                                    Read 200400 live rows and 0 tombstone cells [ReadStage-1] | 2026-12-04 22:29:05.553000 | 172.20.0.2 |         217792 | 127.0.0.1
+                                                                                                                                             Request complete | 2026-12-04 22:29:05.553538 | 172.20.0.2 |         218538 | 127.0.0.1
+
+Warning: Using a password on the command line interface can be insecure.
+Recommendation: use the credentials file to securely provide the password.
+
+Warning: Timezone defined and 'pytz' module for timezone conversion not installed. Timestamps will be displayed in UTC timezone.
+
+
+Warning: Using a password on the command line interface can be insecure.
+Recommendation: use the credentials file to securely provide the password.
+
+Warning: Timezone defined and 'pytz' module for timezone conversion not installed. Timestamps will be displayed in UTC timezone.
+
+
+Warning: Using a password on the command line interface can be insecure.
+Recommendation: use the credentials file to securely provide the password.
+
+Warning: Timezone defined and 'pytz' module for timezone conversion not installed. Timestamps will be displayed in UTC timezone.
+
+>> DESPUES (con indice idx_lectura_dispositivo):
+                                                                    Executing single-partition query on lecturas_qr_por_evento [ReadStage-1] | 2026-12-04 22:29:11.430009 | 172.20.0.2 |           1077 | 127.0.0.1
+                                                                                                  Acquiring sstable references [ReadStage-1] | 2026-12-04 22:29:11.430010 | 172.20.0.2 |           1083 | 127.0.0.1
+                                                                                                     Merging memtable contents [ReadStage-1] | 2026-12-04 22:29:11.430011 | 172.20.0.2 |           1090 | 127.0.0.1
+                                                                                                   Key cache hit for sstable 6 [ReadStage-1] | 2026-12-04 22:29:11.430012 | 172.20.0.2 |           1223 | 127.0.0.1
+                                                                                                   Key cache hit for sstable 5 [ReadStage-1] | 2026-12-04 22:29:11.431000 | 172.20.0.2 |           2181 | 127.0.0.1
+                                                                                      Read 400 live rows and 0 tombstone cells [ReadStage-1] | 2026-12-04 22:29:11.434000 | 172.20.0.2 |           4398 | 127.0.0.1
+                                                                                     Merged data from memtables and 1 sstables [ReadStage-1] | 2026-12-04 22:29:11.434001 | 172.20.0.2 |           4433 | 127.0.0.1
+                                                                                                                            Request complete | 2026-12-04 22:29:11.433915 | 172.20.0.2 |           4915 | 127.0.0.1
+RESULTADO | idx_lectura_dispositivo    | CURI MAYTA, CARSON JOSE            | filas=400   | ANTES=   206.75 ms | DESPUES=     4.83 ms | MEJORA=  97.7 %
+
+================ RESUMEN (copiar a la tabla del informe) ================
+RESULTADO | idx_entrada_estado         | ROMANI PARIONA, JIM MENLY          | filas=540   | ANTES=   127.52 ms | DESPUES=    29.15 ms | MEJORA=  77.1 %
+RESULTADO | idx_lectura_resultado      | GUTIERREZ MENDOZA, ANGIE CELESTE   | filas=1000  | ANTES=   204.73 ms | DESPUES=     8.56 ms | MEJORA=  95.8 %
+RESULTADO | idx_alerta_motivo          | PAICO LAZARO, SAMUEL JESUS         | filas=600   | ANTES=    97.04 ms | DESPUES=     6.02 ms | MEJORA=  93.8 %
+RESULTADO | idx_lectura_dispositivo    | CURI MAYTA, CARSON JOSE            | filas=400   | ANTES=   206.75 ms | DESPUES=     4.83 ms | MEJORA=  97.7 %
+Fri Dec  4 22:29:12 -05 2026
+=== FIN: pruebas de usuarios e indices de Cassandra ===
+CODIGO_SALIDA=0
+Fri Dec  4 22:29:12 -05 2026
+[runner] duracion total: 61.3 s

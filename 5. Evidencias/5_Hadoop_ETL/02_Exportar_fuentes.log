@@ -1,0 +1,84 @@
+﻿12/04/2026 22:35:51
+=== PostgreSQL ===
+COPY 50040
+COPY 500404
+COPY 500403
+COPY 500403
+=== Oracle ===
+=== MongoDB ===
+2026-12-04T22:35:57.387-0500	connected to: mongodb://[**REDACTED**]@mongo1:27017/?authSource=admin&replicaSet=rs0
+2026-12-04T22:35:58.390-0500	[###################.....]  eventope_nosql.eventos_catalogo  40000/50400  (79.4%)
+2026-12-04T22:35:58.562-0500	[########################]  eventope_nosql.eventos_catalogo  50400/50400  (100.0%)
+2026-12-04T22:35:58.562-0500	exported 50400 records
+2026-12-04T22:35:58.581-0500	connected to: mongodb://[**REDACTED**]@mongo1:27017/?authSource=admin&replicaSet=rs0
+2026-12-04T22:35:59.169-0500	exported 100401 records
+2026-12-04T22:35:59.183-0500	connected to: mongodb://[**REDACTED**]@mongo1:27017/?authSource=admin&replicaSet=rs0
+2026-12-04T22:35:59.635-0500	exported 200404 records
+=== Cassandra ===
+System.Management.Automation.RemoteException
+Warning: Using a password on the command line interface can be insecure.
+Recommendation: use the credentials file to securely provide the password.
+System.Management.Automation.RemoteException
+Warning: Timezone defined and 'pytz' module for timezone conversion not installed. Timestamps will be displayed in UTC timezone.
+System.Management.Automation.RemoteException
+Using 16 child processes
+
+Starting copy of eventope_ks.entradas_por_usuario with columns [id_usuario, fecha_compra, id_entrada, codigo_serie, estado, id_evento, nombre_evento, precio, zona].
+Processed: 17160 rows; Rate:   68330 rows/s; Avg. rate:   68323 rows/s
+
+Processed: 97009 rows; Rate:  187259 rows/s; Avg. rate:  189498 rows/s
+
+Processed: 100400 rows; Rate:  143867 rows/s; Avg. rate:  183993 rows/s
+
+100400 rows exported to 1 files in 0.564 seconds.
+System.Management.Automation.RemoteException
+Warning: Using a password on the command line interface can be insecure.
+Recommendation: use the credentials file to securely provide the password.
+System.Management.Automation.RemoteException
+Warning: Timezone defined and 'pytz' module for timezone conversion not installed. Timestamps will be displayed in UTC timezone.
+System.Management.Automation.RemoteException
+Using 16 child processes
+
+Starting copy of eventope_ks.alertas_fraude_por_evento with columns [id_evento, fecha_hora, id_entrada, id_dispositivo, id_puerta, motivo, severidad].
+Processed: 17050 rows; Rate:   65264 rows/s; Avg. rate:   65254 rows/s
+
+Processed: 94380 rows; Rate:  186867 rows/s; Avg. rate:  184357 rows/s
+
+Processed: 100400 rows; Rate:  157982 rows/s; Avg. rate:  179744 rows/s
+
+100400 rows exported to 1 files in 0.577 seconds.
+System.Management.Automation.RemoteException
+Warning: Using a password on the command line interface can be insecure.
+Recommendation: use the credentials file to securely provide the password.
+System.Management.Automation.RemoteException
+Warning: Timezone defined and 'pytz' module for timezone conversion not installed. Timestamps will be displayed in UTC timezone.
+System.Management.Automation.RemoteException
+Using 16 child processes
+
+Starting copy of eventope_ks.lecturas_qr_por_evento with columns [resultado, latencia_ms].
+Processed: 81260 rows; Rate:  321867 rows/s; Avg. rate:  321794 rows/s
+
+Processed: 200400 rows; Rate:  445997 rows/s; Avg. rate:  434291 rows/s
+
+200400 rows exported to 1 files in 0.482 seconds.
+=== Archivos exportados ===
+
+Archivo                                          KB
+-------                                          --
+curated\accesos\cassandra_accesos.csv        4494.3
+curated\accesos\mongodb_accesos.csv          3855.4
+curated\accesos\postgresql_accesos.csv      10310.9
+curated\ventas\oracle_ventas.csv             6749.7
+curated\ventas\postgresql_ventas.csv        12460.9
+raw\cassandra\alertas_fraude_por_evento.csv    7009
+raw\cassandra\entradas_por_usuario.csv      12759.8
+raw\mongodb\eventos_catalogo.json           39389.4
+raw\mongodb\resenas_evento.json             23073.1
+raw\oracle\comprobante_electronico.csv        18879
+raw\oracle\liquidacion_organizador.csv       8904.6
+raw\postgresql\evento_cultural.csv           3726.3
+raw\postgresql\transaccion_compra.csv       37967.4
+
+
+
+12/04/2026 22:36:03

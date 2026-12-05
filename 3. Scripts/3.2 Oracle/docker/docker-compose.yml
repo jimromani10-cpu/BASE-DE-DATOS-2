@@ -1,0 +1,29 @@
+# =====================================================================
+# EventoPe | Oracle Database 21c XE - entorno de laboratorio
+#   oracle-xe : CDB XE + PDB XEPDB1  -> localhost:1521
+# Uso:  docker compose up -d   y esperar "DATABASE IS READY TO USE!"
+#       docker logs -f oracle-xe
+# Imagen 21-full: incluye RMAN, expdp e impdp.
+# =====================================================================
+name: eventope-oracle
+
+services:
+  oracle-xe:
+    image: gvenzl/oracle-xe:21-full
+    container_name: oracle-xe
+    restart: unless-stopped
+    environment:
+      ORACLE_PASSWORD: Admin_2026
+      TZ: America/Lima
+    ports: ["1521:1521"]
+    shm_size: 1g
+    volumes:
+      - oradata:/opt/oracle/oradata
+    healthcheck:
+      test: ["CMD", "healthcheck.sh"]
+      interval: 30s
+      timeout: 10s
+      retries: 20
+
+volumes:
+  oradata: {}

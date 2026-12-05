@@ -1,0 +1,333 @@
+Fri Dec  4 22:08:44 -05 2026
+
+Fri Dec  4 22:08:44 -05 2026
+
+=== 1) Modo de archivado actual ===
+
+LOG_MODE
+------------
+NOARCHIVELOG
+
+=== 2) Activar ARCHIVELOG (requisito de RMAN en linea) ===
+Database closed.
+Database dismounted.
+ORACLE instance shut down.
+ORACLE instance started.
+
+Total System Global Area 1610612120 bytes
+Fixed Size		    9686424 bytes
+Variable Size		  385875968 bytes
+Database Buffers	 1207959552 bytes
+Redo Buffers		    7090176 bytes
+Database mounted.
+
+Database altered.
+
+
+Database altered.
+
+
+Pluggable database altered.
+
+
+LOG_MODE
+------------
+ARCHIVELOG
+
+Database log mode	       Archive Mode
+Automatic archival	       Enabled
+Archive destination	       /opt/oracle/homes/OraDBHome21cXE/dbs/arch
+Oldest online log sequence     4
+Next log sequence to archive   6
+Current log sequence	       6
+=== 3) Respaldo FISICO con RMAN: nivel 0 + archivelogs ===
+RMAN> 2> 3> 4> 5> 6> 7> 8> 
+channel ORA_DISK_1: specifying archived log(s) in backup set
+input archived log thread=1 sequence=7 RECID=2 STAMP=1251151798
+channel ORA_DISK_1: starting piece 1 at 04-DEC-26
+channel ORA_DISK_1: finished piece 1 at 04-DEC-26
+piece handle=/opt/oracle/backup/rman/XE_20261204_055963tm_5_1_1 tag=L0_SEMANAL comment=NONE
+channel ORA_DISK_1: backup set complete, elapsed time: 00:00:01
+Finished backup at 04-DEC-26
+
+Starting Control File and SPFILE Autobackup at 04-DEC-26
+piece handle=/opt/oracle/backup/rman/cf_c-3062124562-20261204-00 comment=NONE
+Finished Control File and SPFILE Autobackup at 04-DEC-26
+
+
+List of Backups
+===============
+Key     TY LV S Device Type Completion Time #Pieces #Copies Compressed Tag
+------- -- -- - ----------- --------------- ------- ------- ---------- ---
+1       B  A  A DISK        04-DEC-26       1       1       YES        L0_SEMANAL
+2       B  0  A DISK        04-DEC-26       1       1       YES        TAG20261204T220900
+3       B  0  A DISK        04-DEC-26       1       1       YES        TAG20261204T220900
+4       B  0  A DISK        04-DEC-26       1       1       YES        TAG20261204T220900
+5       B  A  A DISK        04-DEC-26       1       1       YES        L0_SEMANAL
+6       B  F  A DISK        04-DEC-26       1       1       YES        TAG20261204T220959
+
+Recovery Manager complete.
+
+=== 4) Respaldo FISICO con RMAN: nivel 1 (incremental) ===
+RMAN> 2> 3> 4> 
+Key     TY LV S Device Type Completion Time #Pieces #Copies Compressed Tag
+------- -- -- - ----------- --------------- ------- ------- ---------- ---
+1       B  A  A DISK        04-DEC-26       1       1       YES        L0_SEMANAL
+2       B  0  A DISK        04-DEC-26       1       1       YES        TAG20261204T220900
+3       B  0  A DISK        04-DEC-26       1       1       YES        TAG20261204T220900
+4       B  0  A DISK        04-DEC-26       1       1       YES        TAG20261204T220900
+5       B  A  A DISK        04-DEC-26       1       1       YES        L0_SEMANAL
+6       B  F  A DISK        04-DEC-26       1       1       YES        TAG20261204T220959
+7       B  A  A DISK        04-DEC-26       1       1       YES        L1_DIARIO
+8       B  1  A DISK        04-DEC-26       1       1       YES        TAG20261204T221004
+9       B  1  A DISK        04-DEC-26       1       1       YES        TAG20261204T221004
+10      B  A  A DISK        04-DEC-26       1       1       YES        L1_DIARIO
+11      B  F  A DISK        04-DEC-26       1       1       YES        TAG20261204T221011
+
+Recovery Manager complete.
+
+=== 5) Prueba de restauracion FISICA (no destructiva): RESTORE ... VALIDATE ===
+RMAN> 2> 3> 4> 
+channel ORA_DISK_1: piece handle=/opt/oracle/backup/rman/XE_20261204_025963rs_2_1_1 tag=TAG20261204T220900
+channel ORA_DISK_1: restored backup piece 1
+channel ORA_DISK_1: validation complete, elapsed time: 00:00:46
+channel ORA_DISK_1: starting validation of datafile backup set
+channel ORA_DISK_1: reading from backup piece /opt/oracle/backup/rman/XE_20261204_035963sv_3_1_1
+channel ORA_DISK_1: piece handle=/opt/oracle/backup/rman/XE_20261204_035963sv_3_1_1 tag=TAG20261204T220900
+channel ORA_DISK_1: restored backup piece 1
+channel ORA_DISK_1: validation complete, elapsed time: 00:00:15
+channel ORA_DISK_1: starting validation of datafile backup set
+channel ORA_DISK_1: reading from backup piece /opt/oracle/backup/rman/XE_20261204_045963tf_4_1_1
+channel ORA_DISK_1: piece handle=/opt/oracle/backup/rman/XE_20261204_045963tf_4_1_1 tag=TAG20261204T220900
+channel ORA_DISK_1: restored backup piece 1
+channel ORA_DISK_1: validation complete, elapsed time: 00:00:15
+Finished restore at 04-DEC-26
+
+Starting restore at 04-DEC-26
+using channel ORA_DISK_1
+
+channel ORA_DISK_1: scanning archived log /opt/oracle/homes/OraDBHome21cXE/dbs/arch1_6_1181003859.dbf
+channel ORA_DISK_1: scanning archived log /opt/oracle/homes/OraDBHome21cXE/dbs/arch1_7_1181003859.dbf
+channel ORA_DISK_1: scanning archived log /opt/oracle/homes/OraDBHome21cXE/dbs/arch1_8_1181003859.dbf
+channel ORA_DISK_1: scanning archived log /opt/oracle/homes/OraDBHome21cXE/dbs/arch1_9_1181003859.dbf
+Finished restore at 04-DEC-26
+
+Recovery Manager complete.
+
+=== 6) Respaldo LOGICO con Data Pump (esquema EVENTOPE_FIN) ===
+
+
+Export: Release 21.0.0.0.0 - Production on Fri Dec 4 22:11:33 2026
+Version 21.3.0.0.0
+
+Copyright (c) 1982, 2021, Oracle and/or its affiliates.  All rights reserved.
+
+Connected to: Oracle Database 21c Express Edition Release 21.0.0.0.0 - Production
+Starting "SYSTEM"."SYS_EXPORT_SCHEMA_01":  system/********@//localhost:1521/XEPDB1 schemas=EVENTOPE_FIN directory=DP_BACKUP dumpfile=eventope_fin.dmp logfile=expdp_eventope_fin.log reuse_dumpfiles=y 
+Processing object type SCHEMA_EXPORT/TABLE/TABLE_DATA
+Processing object type SCHEMA_EXPORT/TABLE/INDEX/STATISTICS/INDEX_STATISTICS
+Processing object type SCHEMA_EXPORT/TABLE/INDEX/STATISTICS/FUNCTIONAL_INDEX/INDEX_STATISTICS
+Processing object type SCHEMA_EXPORT/TABLE/STATISTICS/TABLE_STATISTICS
+Processing object type SCHEMA_EXPORT/STATISTICS/MARKER
+Processing object type SCHEMA_EXPORT/USER
+Processing object type SCHEMA_EXPORT/SYSTEM_GRANT
+Processing object type SCHEMA_EXPORT/ORACLE_OBJECT_GRANT/OBJECT_GRANT
+Processing object type SCHEMA_EXPORT/ROLE_GRANT
+Processing object type SCHEMA_EXPORT/DEFAULT_ROLE
+Processing object type SCHEMA_EXPORT/TABLESPACE_QUOTA
+Processing object type SCHEMA_EXPORT/PRE_SCHEMA/PROCACT_SCHEMA
+Processing object type SCHEMA_EXPORT/SEQUENCE/SEQUENCE
+Processing object type SCHEMA_EXPORT/TABLE/TABLE
+Processing object type SCHEMA_EXPORT/TABLE/GRANT/OWNER_GRANT/OBJECT_GRANT
+Processing object type SCHEMA_EXPORT/TABLE/COMMENT
+Processing object type SCHEMA_EXPORT/TABLE/IDENTITY_COLUMN
+Processing object type SCHEMA_EXPORT/FUNCTION/FUNCTION
+Processing object type SCHEMA_EXPORT/FUNCTION/GRANT/OWNER_GRANT/OBJECT_GRANT
+Processing object type SCHEMA_EXPORT/PROCEDURE/PROCEDURE
+Processing object type SCHEMA_EXPORT/PROCEDURE/GRANT/OWNER_GRANT/OBJECT_GRANT
+Processing object type SCHEMA_EXPORT/FUNCTION/ALTER_FUNCTION
+Processing object type SCHEMA_EXPORT/PROCEDURE/ALTER_PROCEDURE
+Processing object type SCHEMA_EXPORT/TABLE/INDEX/INDEX
+Processing object type SCHEMA_EXPORT/TABLE/INDEX/FUNCTIONAL_INDEX/INDEX
+Processing object type SCHEMA_EXPORT/TABLE/CONSTRAINT/CONSTRAINT
+Processing object type SCHEMA_EXPORT/TABLE/CONSTRAINT/REF_CONSTRAINT
+. . exported "EVENTOPE_FIN"."ORGANIZADOR_FIN"            8.560 MB  100012 rows
+. . exported "EVENTOPE_FIN"."LIQUIDACION_ORGANIZADOR"    8.575 MB  200400 rows
+. . exported "EVENTOPE_FIN"."VENTAS_CONCILIADAS":"P_CENTRO"  3.514 MB   75387 rows
+. . exported "EVENTOPE_FIN"."VENTAS_CONCILIADAS":"P_NORTE"  2.862 MB   75403 rows
+. . exported "EVENTOPE_FIN"."VENTAS_CONCILIADAS":"P_LIMA"  2.808 MB   75417 rows
+. . exported "EVENTOPE_FIN"."VENTAS_CONCILIADAS":"P_SUR"  2.738 MB   75393 rows
+. . exported "EVENTOPE_FIN"."COMPROBANTE_ELECTRONICO":"SYS_P371"  1.559 MB   27898 rows
+. . exported "EVENTOPE_FIN"."COMPROBANTE_ELECTRONICO":"SYS_P373"  1.558 MB   27888 rows
+. . exported "EVENTOPE_FIN"."COMPROBANTE_ELECTRONICO":"SYS_P368"  1.558 MB   27875 rows
+. . exported "EVENTOPE_FIN"."COMPROBANTE_ELECTRONICO":"SYS_P377"  1.558 MB   27874 rows
+. . exported "EVENTOPE_FIN"."COMPROBANTE_ELECTRONICO":"SYS_P375"  1.557 MB   27873 rows
+. . exported "EVENTOPE_FIN"."COMPROBANTE_ELECTRONICO":"SYS_P378"  1.557 MB   27873 rows
+. . exported "EVENTOPE_FIN"."COMPROBANTE_ELECTRONICO":"SYS_P374"  1.508 MB   26979 rows
+. . exported "EVENTOPE_FIN"."COMPROBANTE_ELECTRONICO":"SYS_P369"  1.508 MB   26978 rows
+. . exported "EVENTOPE_FIN"."COMPROBANTE_ELECTRONICO":"SYS_P379"  1.508 MB   26975 rows
+. . exported "EVENTOPE_FIN"."COMPROBANTE_ELECTRONICO":"SYS_P376"  1.507 MB   26974 rows
+. . exported "EVENTOPE_FIN"."COMPROBANTE_ELECTRONICO":"SYS_P372"  1.409 MB   25208 rows
+. . exported "EVENTOPE_FIN"."EVENTO_FIN"                 86.82 KB    1440 rows
+. . exported "EVENTOPE_FIN"."PAGO_LIQUIDACION"           27.53 KB     400 rows
+. . exported "EVENTOPE_FIN"."DEVOLUCION_VENTA"           15.47 KB     100 rows
+. . exported "EVENTOPE_FIN"."COMPROBANTE_ELECTRONICO":"SYS_P370"  9.937 KB       5 rows
+. . exported "EVENTOPE_FIN"."CUENTA_BANCARIA"            8.390 KB      12 rows
+. . exported "EVENTOPE_FIN"."PLAN_COMISION"              7.023 KB       3 rows
+. . exported "EVENTOPE_FIN"."COMPROBANTE_ELECTRONICO":"P_HIST"      0 KB       0 rows
+. . exported "EVENTOPE_FIN"."COMPROBANTE_ELECTRONICO":"SYS_P384"      0 KB       0 rows
+. . exported "EVENTOPE_FIN"."DEMO_INDICE_RESULTADO"      7.617 KB       4 rows
+. . exported "EVENTOPE_FIN"."VENTAS_CONCILIADAS":"P_OTROS"      0 KB       0 rows
+Master table "SYSTEM"."SYS_EXPORT_SCHEMA_01" successfully loaded/unloaded
+******************************************************************************
+Dump file set for SYSTEM.SYS_EXPORT_SCHEMA_01 is:
+  /opt/oracle/backup/datapump/eventope_fin.dmp
+Job "SYSTEM"."SYS_EXPORT_SCHEMA_01" successfully completed at Fri Dec 4 22:11:54 2026 elapsed 0 00:00:19
+
+
+. . exported "EVENTOPE_FIN"."COMPROBANTE_ELECTRONICO":"SYS_P374"  1.508 MB   26979 rows
+. . exported "EVENTOPE_FIN"."COMPROBANTE_ELECTRONICO":"SYS_P369"  1.508 MB   26978 rows
+. . exported "EVENTOPE_FIN"."COMPROBANTE_ELECTRONICO":"SYS_P379"  1.508 MB   26975 rows
+. . exported "EVENTOPE_FIN"."COMPROBANTE_ELECTRONICO":"SYS_P376"  1.507 MB   26974 rows
+. . exported "EVENTOPE_FIN"."COMPROBANTE_ELECTRONICO":"SYS_P372"  1.409 MB   25208 rows
+. . exported "EVENTOPE_FIN"."EVENTO_FIN"                 86.82 KB    1440 rows
+. . exported "EVENTOPE_FIN"."PAGO_LIQUIDACION"           27.53 KB     400 rows
+. . exported "EVENTOPE_FIN"."DEVOLUCION_VENTA"           15.47 KB     100 rows
+. . exported "EVENTOPE_FIN"."COMPROBANTE_ELECTRONICO":"SYS_P370"  9.937 KB       5 rows
+. . exported "EVENTOPE_FIN"."CUENTA_BANCARIA"            8.390 KB      12 rows
+. . exported "EVENTOPE_FIN"."PLAN_COMISION"              7.023 KB       3 rows
+. . exported "EVENTOPE_FIN"."COMPROBANTE_ELECTRONICO":"P_HIST"      0 KB       0 rows
+. . exported "EVENTOPE_FIN"."COMPROBANTE_ELECTRONICO":"SYS_P384"      0 KB       0 rows
+. . exported "EVENTOPE_FIN"."DEMO_INDICE_RESULTADO"      7.617 KB       4 rows
+. . exported "EVENTOPE_FIN"."VENTAS_CONCILIADAS":"P_OTROS"      0 KB       0 rows
+Master table "SYSTEM"."SYS_EXPORT_SCHEMA_01" successfully loaded/unloaded
+******************************************************************************
+Dump file set for SYSTEM.SYS_EXPORT_SCHEMA_01 is:
+  /opt/oracle/backup/datapump/eventope_fin.dmp
+Job "SYSTEM"."SYS_EXPORT_SCHEMA_01" successfully completed at Fri Dec 4 22:11:54 2026 elapsed 0 00:00:19
+
+total 48M
+-rw-r----- 1 oracle oinstall  48M Dec  4 22:11 eventope_fin.dmp
+-rw-r--r-- 1 oracle oinstall 4.7K Dec  4 22:11 expdp_eventope_fin.log
+
+=== 7) PRUEBA DE RESTAURACION LOGICA: impdp en el esquema EVENTOPE_RESTORE ===
+
+Session altered.
+
+DROP USER eventope_restore CASCADE
+          *
+ERROR at line 1:
+ORA-01918: user 'EVENTOPE_RESTORE' does not exist
+
+
+
+Import: Release 21.0.0.0.0 - Production on Fri Dec 4 22:11:55 2026
+Version 21.3.0.0.0
+
+Copyright (c) 1982, 2021, Oracle and/or its affiliates.  All rights reserved.
+
+Connected to: Oracle Database 21c Express Edition Release 21.0.0.0.0 - Production
+Master table "SYSTEM"."SYS_IMPORT_FULL_01" successfully loaded/unloaded
+Starting "SYSTEM"."SYS_IMPORT_FULL_01":  system/********@//localhost:1521/XEPDB1 directory=DP_BACKUP dumpfile=eventope_fin.dmp logfile=impdp_restore.log remap_schema=EVENTOPE_FIN:EVENTOPE_RESTORE 
+Processing object type SCHEMA_EXPORT/USER
+Processing object type SCHEMA_EXPORT/SYSTEM_GRANT
+Processing object type SCHEMA_EXPORT/ORACLE_OBJECT_GRANT/OBJECT_GRANT
+Processing object type SCHEMA_EXPORT/ROLE_GRANT
+Processing object type SCHEMA_EXPORT/DEFAULT_ROLE
+Processing object type SCHEMA_EXPORT/TABLESPACE_QUOTA
+Processing object type SCHEMA_EXPORT/PRE_SCHEMA/PROCACT_SCHEMA
+Processing object type SCHEMA_EXPORT/SEQUENCE/SEQUENCE
+Processing object type SCHEMA_EXPORT/TABLE/TABLE
+Processing object type SCHEMA_EXPORT/TABLE/TABLE_DATA
+. . imported "EVENTOPE_RESTORE"."ORGANIZADOR_FIN"        8.560 MB  100012 rows
+. . imported "EVENTOPE_RESTORE"."LIQUIDACION_ORGANIZADOR"  8.575 MB  200400 rows
+. . imported "EVENTOPE_RESTORE"."VENTAS_CONCILIADAS":"P_CENTRO"  3.514 MB   75387 rows
+. . imported "EVENTOPE_RESTORE"."VENTAS_CONCILIADAS":"P_NORTE"  2.862 MB   75403 rows
+. . imported "EVENTOPE_RESTORE"."VENTAS_CONCILIADAS":"P_LIMA"  2.808 MB   75417 rows
+. . imported "EVENTOPE_RESTORE"."VENTAS_CONCILIADAS":"P_SUR"  2.738 MB   75393 rows
+. . imported "EVENTOPE_RESTORE"."COMPROBANTE_ELECTRONICO":"SYS_P371"  1.559 MB   27898 rows
+. . imported "EVENTOPE_RESTORE"."COMPROBANTE_ELECTRONICO":"SYS_P373"  1.558 MB   27888 rows
+. . imported "EVENTOPE_RESTORE"."COMPROBANTE_ELECTRONICO":"SYS_P368"  1.558 MB   27875 rows
+. . imported "EVENTOPE_RESTORE"."COMPROBANTE_ELECTRONICO":"SYS_P377"  1.558 MB   27874 rows
+. . imported "EVENTOPE_RESTORE"."COMPROBANTE_ELECTRONICO":"SYS_P375"  1.557 MB   27873 rows
+. . imported "EVENTOPE_RESTORE"."COMPROBANTE_ELECTRONICO":"SYS_P378"  1.557 MB   27873 rows
+. . imported "EVENTOPE_RESTORE"."COMPROBANTE_ELECTRONICO":"SYS_P374"  1.508 MB   26979 rows
+. . imported "EVENTOPE_RESTORE"."COMPROBANTE_ELECTRONICO":"SYS_P369"  1.508 MB   26978 rows
+. . imported "EVENTOPE_RESTORE"."COMPROBANTE_ELECTRONICO":"SYS_P379"  1.508 MB   26975 rows
+. . imported "EVENTOPE_RESTORE"."COMPROBANTE_ELECTRONICO":"SYS_P376"  1.507 MB   26974 rows
+. . imported "EVENTOPE_RESTORE"."COMPROBANTE_ELECTRONICO":"SYS_P372"  1.409 MB   25208 rows
+. . imported "EVENTOPE_RESTORE"."EVENTO_FIN"             86.82 KB    1440 rows
+. . imported "EVENTOPE_RESTORE"."PAGO_LIQUIDACION"       27.53 KB     400 rows
+. . imported "EVENTOPE_RESTORE"."DEVOLUCION_VENTA"       15.47 KB     100 rows
+. . imported "EVENTOPE_RESTORE"."COMPROBANTE_ELECTRONICO":"SYS_P370"  9.937 KB       5 rows
+. . imported "EVENTOPE_RESTORE"."CUENTA_BANCARIA"        8.390 KB      12 rows
+. . imported "EVENTOPE_RESTORE"."PLAN_COMISION"          7.023 KB       3 rows
+. . imported "EVENTOPE_RESTORE"."COMPROBANTE_ELECTRONICO":"P_HIST"      0 KB       0 rows
+. . imported "EVENTOPE_RESTORE"."COMPROBANTE_ELECTRONICO":"SYS_P384"      0 KB       0 rows
+. . imported "EVENTOPE_RESTORE"."DEMO_INDICE_RESULTADO"  7.617 KB       4 rows
+. . imported "EVENTOPE_RESTORE"."VENTAS_CONCILIADAS":"P_OTROS"      0 KB       0 rows
+Processing object type SCHEMA_EXPORT/TABLE/GRANT/OWNER_GRANT/OBJECT_GRANT
+Processing object type SCHEMA_EXPORT/TABLE/COMMENT
+Processing object type SCHEMA_EXPORT/TABLE/IDENTITY_COLUMN
+Processing object type SCHEMA_EXPORT/FUNCTION/FUNCTION
+Processing object type SCHEMA_EXPORT/FUNCTION/GRANT/OWNER_GRANT/OBJECT_GRANT
+Processing object type SCHEMA_EXPORT/PROCEDURE/PROCEDURE
+Processing object type SCHEMA_EXPORT/PROCEDURE/GRANT/OWNER_GRANT/OBJECT_GRANT
+Processing object type SCHEMA_EXPORT/FUNCTION/ALTER_FUNCTION
+Processing object type SCHEMA_EXPORT/PROCEDURE/ALTER_PROCEDURE
+Processing object type SCHEMA_EXPORT/TABLE/INDEX/INDEX
+Processing object type SCHEMA_EXPORT/TABLE/INDEX/FUNCTIONAL_INDEX/INDEX
+Processing object type SCHEMA_EXPORT/TABLE/CONSTRAINT/CONSTRAINT
+Processing object type SCHEMA_EXPORT/TABLE/INDEX/STATISTICS/INDEX_STATISTICS
+Processing object type SCHEMA_EXPORT/TABLE/INDEX/STATISTICS/FUNCTIONAL_INDEX/INDEX_STATISTICS
+Processing object type SCHEMA_EXPORT/TABLE/CONSTRAINT/REF_CONSTRAINT
+Processing object type SCHEMA_EXPORT/TABLE/STATISTICS/TABLE_STATISTICS
+Processing object type SCHEMA_EXPORT/STATISTICS/MARKER
+Job "SYSTEM"."SYS_IMPORT_FULL_01" successfully completed at Fri Dec 4 22:12:13 2026 elapsed 0 00:00:16
+
+
+Processing object type SCHEMA_EXPORT/FUNCTION/FUNCTION
+Processing object type SCHEMA_EXPORT/FUNCTION/GRANT/OWNER_GRANT/OBJECT_GRANT
+Processing object type SCHEMA_EXPORT/PROCEDURE/PROCEDURE
+Processing object type SCHEMA_EXPORT/PROCEDURE/GRANT/OWNER_GRANT/OBJECT_GRANT
+Processing object type SCHEMA_EXPORT/FUNCTION/ALTER_FUNCTION
+Processing object type SCHEMA_EXPORT/PROCEDURE/ALTER_PROCEDURE
+Processing object type SCHEMA_EXPORT/TABLE/INDEX/INDEX
+Processing object type SCHEMA_EXPORT/TABLE/INDEX/FUNCTIONAL_INDEX/INDEX
+Processing object type SCHEMA_EXPORT/TABLE/CONSTRAINT/CONSTRAINT
+Processing object type SCHEMA_EXPORT/TABLE/INDEX/STATISTICS/INDEX_STATISTICS
+Processing object type SCHEMA_EXPORT/TABLE/INDEX/STATISTICS/FUNCTIONAL_INDEX/INDEX_STATISTICS
+Processing object type SCHEMA_EXPORT/TABLE/CONSTRAINT/REF_CONSTRAINT
+Processing object type SCHEMA_EXPORT/TABLE/STATISTICS/TABLE_STATISTICS
+Processing object type SCHEMA_EXPORT/STATISTICS/MARKER
+Job "SYSTEM"."SYS_IMPORT_FULL_01" successfully completed at Fri Dec 4 22:12:13 2026 elapsed 0 00:00:16
+
+=== 8) Comparacion de conteos: produccion vs restaurado ===
+
+ORIGEN	      EVENTOS	  VENTAS LIQUIDACIONES COMPROBANTES	 PAGOS
+---------- ---------- ---------- ------------- ------------ ----------
+PRODUCCION	 1440	  301600	200400	     300400	   400
+RESTAURADO	 1440	  301600	200400	     300400	   400
+
+=== 9) Catalogo de respaldos RMAN ===
+
+Session altered.
+
+
+SESSION_KEY INPUT_TYPE	    STATUS	 INICIO 	     FIN
+----------- --------------- ------------ ------------------- -------------------
+TAMANO
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+	  4 DB INCR	    COMPLETED	 2026-12-04 22:08:57 2026-12-04 22:09:59
+  707.13M
+
+	 10 DB INCR	    COMPLETED	 2026-12-04 22:10:01 2026-12-04 22:10:11
+   37.20M
+
+
+Fri Dec  4 22:12:14 -05 2026
+
+=== FIN: respaldos y restauracion verificados ===
+CODIGO_SALIDA=0
+Fri Dec  4 22:12:14 -05 2026
+[runner] duracion total: 210.7 s

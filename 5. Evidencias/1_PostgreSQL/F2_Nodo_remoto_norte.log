@@ -1,0 +1,43 @@
+Fri Dec  4 10:05:23 PM -05 2026
+DROP TABLE IF EXISTS trx_norte, trx_sur, trx_centro;
+psql:/tmp/s/f2.sql:12: NOTICE:  table "trx_norte" does not exist, skipping
+psql:/tmp/s/f2.sql:12: NOTICE:  table "trx_sur" does not exist, skipping
+psql:/tmp/s/f2.sql:12: NOTICE:  table "trx_centro" does not exist, skipping
+DROP TABLE
+DO $$
+DECLARE
+  v_nodo TEXT := current_setting('cluster_name', true);
+  v_ddl  TEXT := '(
+     id_transaccion BIGINT        NOT NULL PRIMARY KEY,
+     macro_region   VARCHAR(15)   NOT NULL CHECK (macro_region = %L),
+     id_usuario     BIGINT        NOT NULL,
+     id_evento      INT           NOT NULL,
+     fecha_compra   TIMESTAMPTZ   NOT NULL,
+     cantidad       SMALLINT      NOT NULL,
+     total          NUMERIC(12,2) NOT NULL,
+     medio_pago     VARCHAR(15)   NOT NULL,
+     estado         VARCHAR(10)   NOT NULL)';
+BEGIN
+  IF v_nodo = 'nodo_norte' THEN
+    EXECUTE format('CREATE TABLE trx_norte ' || v_ddl, 'NORTE');
+    RAISE NOTICE 'Nodo NORTE: creado fragmento trx_norte';
+  ELSIF v_nodo = 'nodo_sur' THEN
+    EXECUTE format('CREATE TABLE trx_sur '    || v_ddl, 'SUR');
+    EXECUTE format('CREATE TABLE trx_centro ' || v_ddl, 'CENTRO_ORIENTE');
+    RAISE NOTICE 'Nodo SUR: creados fragmentos trx_sur y trx_centro';
+  ELSE
+    RAISE EXCEPTION 'cluster_name desconocido: % (usar nodo_norte o nodo_sur)', v_nodo;
+  END IF;
+END $$;
+psql:/tmp/s/f2.sql:38: NOTICE:  Nodo NORTE: creado fragmento trx_norte
+DO
+SELECT current_setting('cluster_name') AS nodo, table_name
+  FROM information_schema.tables WHERE table_schema = 'public' ORDER BY 2;
+    nodo    | table_name 
+------------+------------
+ nodo_norte | trx_norte
+(1 row)
+
+CODIGO_SALIDA=0
+Fri Dec  4 10:05:23 PM -05 2026
+[runner] duracion total: 0.1 s

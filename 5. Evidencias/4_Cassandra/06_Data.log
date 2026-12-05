@@ -1,0 +1,61 @@
+Fri Dec  4 22:28:07 -05 2026
+
+Warning: Using a password on the command line interface can be insecure.
+Recommendation: use the credentials file to securely provide the password.
+
+Warning: Timezone defined and 'pytz' module for timezone conversion not installed. Timestamps will be displayed in UTC timezone.
+
+Consistency level set to LOCAL_QUORUM.
+
+ entradas
+----------
+      400
+
+(1 rows)
+
+Warnings :
+Aggregation query used without partition key
+
+
+ lecturas
+----------
+      400
+
+(1 rows)
+
+Warnings :
+Aggregation query used without partition key
+
+
+ alertas
+---------
+     400
+
+(1 rows)
+
+Warnings :
+Aggregation query used without partition key
+
+
+ tokens
+--------
+    101
+
+(1 rows)
+
+Warnings :
+Aggregation query used without partition key
+
+
+ puertas
+---------
+     120
+
+(1 rows)
+
+Warnings :
+Aggregation query used without partition key
+
+CODIGO_SALIDA=0
+Fri Dec  4 22:28:09 -05 2026
+[runner] duracion total: 2.1 s

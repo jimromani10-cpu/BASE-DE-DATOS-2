@@ -1,0 +1,100 @@
+# =====================================================================
+# EventoPe | PostgreSQL 16 - entorno de laboratorio
+#   pg-primary    : coordinador / nodo de escritura   -> localhost:5432
+#   pg-replica1   : replica asincronica (catalogo)    -> localhost:5433
+#   pg-replica2   : replica asincronica (BI / ETL)    -> localhost:5434
+#   pg-nodo-norte : fragmento remoto NORTE            -> localhost:5435
+#   pg-nodo-sur   : fragmentos remotos SUR y CENTRO   -> localhost:5436
+# Uso:  docker compose up -d      (desde esta carpeta)
+# =====================================================================
+name: eventope-postgres
+
+x-pg-common: &pg-common
+  image: postgres:16
+  restart: unless-stopped
+  networks: [eventope-net]
+
+services:
+  pg-primary:
+    <<: *pg-common
+    container_name: pg-primary
+    environment:
+      POSTGRES_PASSWORD: Admin_2026
+      PGDATA: /var/lib/postgresql/data/pgdata
+      TZ: America/Lima
+    command: >
+      postgres
+        -c wal_level=replica
+        -c max_wal_senders=10
+        -c max_replication_slots=10
+        -c hot_standby=on
+        -c wal_keep_size=256MB
+        -c archive_mode=on
+        -c archive_timeout=300
+        -c "archive_command=mkdir -p /var/lib/postgresql/data/wal_archive && test ! -f /var/lib/postgresql/data/wal_archive/%f && cp %p /var/lib/postgresql/data/wal_archive/%f"
+        -c cluster_name=primario
+    ports: ["5432:5432"]
+    volumes:
+      - pgprimary:/var/lib/postgresql/data
+      - ./init-primary.sh:/docker-entrypoint-initdb.d/init-primary.sh:ro
+
+  pg-replica1:
+    <<: *pg-common
+    container_name: pg-replica1
+    depends_on: [pg-primary]
+    environment:
+      PGPASSWORD: Repl_2026
+      TZ: America/Lima
+    entrypoint: ["bash", "/replica_entrypoint.sh", "slot_replica1", "replica1"]
+    ports: ["5433:5432"]
+    volumes:
+      - pgreplica1:/var/lib/postgresql/data
+      - ./replica_entrypoint.sh:/replica_entrypoint.sh:ro
+
+  pg-replica2:
+    <<: *pg-common
+    container_name: pg-replica2
+    depends_on: [pg-primary]
+    environment:
+      PGPASSWORD: Repl_2026
+      TZ: America/Lima
+    entrypoint: ["bash", "/replica_entrypoint.sh", "slot_replica2", "replica2"]
+    ports: ["5434:5432"]
+    volumes:
+      - pgreplica2:/var/lib/postgresql/data
+      - ./replica_entrypoint.sh:/replica_entrypoint.sh:ro
+
+  pg-nodo-norte:
+    <<: *pg-common
+    container_name: pg-nodo-norte
+    environment:
+      POSTGRES_PASSWORD: Admin_2026
+      POSTGRES_DB: eventope_frag
+      TZ: America/Lima
+    command: ["postgres", "-c", "cluster_name=nodo_norte"]
+    ports: ["5435:5432"]
+    volumes:
+      - pgnorte:/var/lib/postgresql/data
+
+  pg-nodo-sur:
+    <<: *pg-common
+    container_name: pg-nodo-sur
+    environment:
+      POSTGRES_PASSWORD: Admin_2026
+      POSTGRES_DB: eventope_frag
+      TZ: America/Lima
+    command: ["postgres", "-c", "cluster_name=nodo_sur"]
+    ports: ["5436:5432"]
+    volumes:
+      - pgsur:/var/lib/postgresql/data
+
+networks:
+  eventope-net:
+    name: eventope-net
+
+volumes:
+  pgprimary: {}
+  pgreplica1: {}
+  pgreplica2: {}
+  pgnorte: {}
+  pgsur: {}

@@ -1,0 +1,19 @@
+Fri Dec  4 22:27:57 -05 2026
+
+Warning: Using a password on the command line interface can be insecure.
+Recommendation: use the credentials file to securely provide the password.
+
+Warning: Timezone defined and 'pytz' module for timezone conversion not installed. Timestamps will be displayed in UTC timezone.
+
+
+ keyspace_name | table_name                | index_name              | kind       | options
+---------------+---------------------------+-------------------------+------------+------------------------------
+   eventope_ks | alertas_fraude_por_evento |       idx_alerta_motivo | COMPOSITES |         {'target': 'motivo'}
+   eventope_ks |      entradas_por_usuario |      idx_entrada_estado | COMPOSITES |         {'target': 'estado'}
+   eventope_ks |    lecturas_qr_por_evento | idx_lectura_dispositivo | COMPOSITES | {'target': 'id_dispositivo'}
+   eventope_ks |    lecturas_qr_por_evento |   idx_lectura_resultado | COMPOSITES |      {'target': 'resultado'}
+
+(4 rows)
+CODIGO_SALIDA=0
+Fri Dec  4 22:28:00 -05 2026
+[runner] duracion total: 3.0 s

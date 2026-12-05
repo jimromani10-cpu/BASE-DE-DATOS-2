@@ -1,0 +1,20 @@
+# Los scripts que se ejecutan dentro de contenedores Linux deben conservar LF
+*.sh   text eol=lf
+*.sql  text eol=lf
+*.cql  text eol=lf
+*.js   text eol=lf
+*.rcv  text eol=lf
+*.py   text eol=lf
+*.yml  text eol=lf
+config text eol=lf
+# Scripts de PowerShell para Windows
+*.ps1  text eol=crlf
+# Binarios
+*.docx binary
+*.xlsx binary
+*.pdf  binary
+*.jpg  binary
+*.png  binary
+*.dump binary
+*.dmp  binary
+*.gz   binary

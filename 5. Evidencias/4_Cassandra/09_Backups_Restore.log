@@ -1,0 +1,97 @@
+Fri Dec  4 22:29:13 -05 2026
+Fri Dec  4 22:29:13 -05 2026
+=== 1) Esquema del keyspace ===
+
+Warning: Using a password on the command line interface can be insecure.
+Recommendation: use the credentials file to securely provide the password.
+
+Warning: Timezone defined and 'pytz' module for timezone conversion not installed. Timestamps will be displayed in UTC timezone.
+
+188 /backups/cassandra/schema_20261204_2229.cql
+=== 2) Respaldo FISICO: nodetool flush + snapshot ===
+Requested creating snapshot(s) for [eventope_ks] with snapshot name [eventope_20261204_2229] and options {skipFlush=false}
+Snapshot directory: eventope_20261204_2229
+Snapshot name                                     Keyspace name Column family name        True size Size on disk Creation time            Expiration time
+eventope_20261204_2229                            eventope_ks   alertas_fraude_por_evento 1.42 KiB  2.73 MiB     2026-12-05T03:29:14.591Z                
+eventope_20261204_2229                            eventope_ks   qr_token_activo           1.1 KiB   12.27 KiB    2026-12-05T03:29:14.591Z                
+eventope_20261204_2229                            eventope_ks   aforo_por_puerta          1.14 KiB  9.22 KiB     2026-12-05T03:29:14.591Z                
+eventope_20261204_2229                            eventope_ks   lecturas_qr_por_evento    1.61 KiB  10.8 MiB     2026-12-05T03:29:14.591Z                
+eventope_20261204_2229                            eventope_ks   entradas_por_usuario      1.44 KiB  4.66 MiB     2026-12-05T03:29:14.591Z                
+total 7.4M
+drwxr-xr-x 2 root root 4.0K Dec  4 22:29 csv_20261204_2229
+-rw-r--r-- 1 root root 7.4K Dec  4 22:29 schema_20261204_2229.cql
+drwxr-xr-x 7 root root 4.0K Dec  4 22:29 snap_20261204_2229
+-rw-r--r-- 1 root root 7.3M Dec  4 22:29 snap_20261204_2229.tar.gz
+48K	/backups/cassandra/snap_20261204_2229/aforo_por_puerta
+2.9M	/backups/cassandra/snap_20261204_2229/alertas_fraude_por_evento
+4.8M	/backups/cassandra/snap_20261204_2229/entradas_por_usuario
+11M	/backups/cassandra/snap_20261204_2229/lecturas_qr_por_evento
+48K	/backups/cassandra/snap_20261204_2229/qr_token_activo
+27852744154b0e0fad7a2643ebb25b8e760829cc9a8e080962f295c11eb9a1ff  /backups/cassandra/snap_20261204_2229.tar.gz
+=== 3) Respaldo LOGICO: COPY TO (CSV con cabecera) ===
+100400 rows exported to 1 files in 0.576 seconds.
+200400 rows exported to 1 files in 0 day, 0 hour, 0 minute, and 1.220 seconds.
+100400 rows exported to 1 files in 0.510 seconds.
+120 rows exported to 1 files in 0.197 seconds.
+100 rows exported to 1 files in 0.201 seconds.
+     121 /backups/cassandra/csv_20261204_2229/aforo_por_puerta.csv
+  100401 /backups/cassandra/csv_20261204_2229/alertas_fraude_por_evento.csv
+  100401 /backups/cassandra/csv_20261204_2229/entradas_por_usuario.csv
+  200401 /backups/cassandra/csv_20261204_2229/lecturas_qr_por_evento.csv
+     101 /backups/cassandra/csv_20261204_2229/qr_token_activo.csv
+  401425 total
+=== 4a) PRUEBA DE RESTAURACION FISICA (tabla alertas_fraude_por_evento) ===
+Filas antes del incidente      : 100400
+
+Warning: Using a password on the command line interface can be insecure.
+Recommendation: use the credentials file to securely provide the password.
+
+Warning: Timezone defined and 'pytz' module for timezone conversion not installed. Timestamps will be displayed in UTC timezone.
+
+Filas despues de TRUNCATE      : 0   <- simulacion de perdida de datos
+[2026-12-04 22:29:24,876] Repair command #2 finished in 0 seconds
+[2026-12-04 22:29:24,878] condition satisfied queried for parent session status and discovered repair completed.
+[2026-12-04 22:29:24,879] Repair completed successfully
+Filas despues de nodetool import: 100400
+RESTAURACION FISICA: OK
+=== 4b) PRUEBA DE RESTAURACION LOGICA en el keyspace eventope_restore ===
+
+Warning: Using a password on the command line interface can be insecure.
+Recommendation: use the credentials file to securely provide the password.
+
+Warning: Timezone defined and 'pytz' module for timezone conversion not installed. Timestamps will be displayed in UTC timezone.
+
+100400 rows imported from 1 files in 0 day, 0 hour, 0 minute, and 1.626 seconds (0 skipped).
+200400 rows imported from 1 files in 0 day, 0 hour, 0 minute, and 4.641 seconds (0 skipped).
+100400 rows imported from 1 files in 0 day, 0 hour, 0 minute, and 1.679 seconds (0 skipped).
+120 rows imported from 1 files in 0.402 seconds (0 skipped).
+--- Comparacion de conteos: produccion vs restaurado ---
+entradas_por_usuario         produccion=100400   restaurado=100400   OK
+lecturas_qr_por_evento       produccion=200400   restaurado=200400   OK
+alertas_fraude_por_evento    produccion=100400   restaurado=100400   OK
+aforo_por_puerta             produccion=120      restaurado=120      OK
+(qr_token_activo no se compara: sus filas expiran por TTL y COPY no conserva el TTL)
+
+Warning: Using a password on the command line interface can be insecure.
+Recommendation: use the credentials file to securely provide the password.
+
+Warning: Timezone defined and 'pytz' module for timezone conversion not installed. Timestamps will be displayed in UTC timezone.
+
+
+ id_puerta | ingresos | rechazos
+-----------+----------+----------
+       P-1 |        2 |        1
+       P-2 |        3 |        1
+       P-3 |        2 |        1
+
+(3 rows)
+=== 5) Retencion: snapshots y archivos de mas de 14 dias ===
+total 7.3M
+drwxr-xr-x 2 root root 4.0K Dec  4 22:29 csv_20261204_2229
+-rw-r--r-- 1 root root 7.4K Dec  4 22:29 schema_20261204_2229.cql
+-rw-r--r-- 1 root root 7.3M Dec  4 22:29 snap_20261204_2229.tar.gz
+Fri Dec  4 22:29:54 -05 2026
+=== FIN: respaldo y restauracion de Cassandra verificados ===
+CODIGO_SALIDA=0
+Fri Dec  4 22:29:54 -05 2026
+[runner] duracion total: 41.3 s

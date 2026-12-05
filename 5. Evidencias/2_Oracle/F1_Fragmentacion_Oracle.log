@@ -1,0 +1,178 @@
+Fri Dec  4 22:08:41 -05 2026
+=== 1) Tablas fragmentadas y tipo de fragmentacion ===
+
+TABLE_NAME		  PARTITION
+------------------------- ---------
+INTERVAL
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+PARTITION_COUNT
+---------------
+COMPROBANTE_ELECTRONICO   RANGE
+NUMTOYMINTERVAL(1, 'MONTH')
+	1048575
+
+VENTAS_CONCILIADAS	  LIST
+
+	      5
+
+
+
+PL/SQL procedure successfully completed.
+
+
+PL/SQL procedure successfully completed.
+
+=== 2) Fragmentos de VENTAS_CONCILIADAS (LIST) y su ubicacion fisica ===
+
+PARTITION_NA HIGH_VALUE 				   TABLESPACE_NAME	    NUM_ROWS
+------------ --------------------------------------------- ---------------------- ----------
+P_LIMA	     'LIMA'					   TS_EVENTOPE_LIMA	       75417
+P_NORTE      'NORTE'					   TS_EVENTOPE_REGIONES        75403
+P_SUR	     'SUR'					   TS_EVENTOPE_REGIONES        75393
+P_CENTRO     'CENTRO_ORIENTE'				   TS_EVENTOPE_REGIONES        75387
+P_OTROS      DEFAULT					   TS_EVENTOPE_DATA		   0
+
+
+MACRO_REGION	     FILAS	MONTO
+--------------- ---------- ----------
+CENTRO_ORIENTE	     75387   20355940
+LIMA		     75417   23739790
+NORTE		     75403   20360410
+SUR		     75393   23735640
+
+=== 3) Fragmentos de COMPROBANTE_ELECTRONICO (RANGE INTERVAL mensual) ===
+
+PARTITION_NA HIGH_VALUE 				     NUM_ROWS INT
+------------ --------------------------------------------- ---------- ---
+P_HIST	     TO_DATE(' 2026-01-01 00:00:00', 'SYYYY-MM-DD	    0 NO
+	     HH24:MI:SS', 'NLS_CALENDAR=GREGORIA
+
+SYS_P371     TO_DATE(' 2026-02-01 00:00:00', 'SYYYY-MM-DD	27898 YES
+	     HH24:MI:SS', 'NLS_CALENDAR=GREGORIA
+
+SYS_P372     TO_DATE(' 2026-03-01 00:00:00', 'SYYYY-MM-DD	25208 YES
+	     HH24:MI:SS', 'NLS_CALENDAR=GREGORIA
+
+SYS_P373     TO_DATE(' 2026-04-01 00:00:00', 'SYYYY-MM-DD	27888 YES
+	     HH24:MI:SS', 'NLS_CALENDAR=GREGORIA
+
+SYS_P374     TO_DATE(' 2026-05-01 00:00:00', 'SYYYY-MM-DD	26979 YES
+	     HH24:MI:SS', 'NLS_CALENDAR=GREGORIA
+
+SYS_P375     TO_DATE(' 2026-06-01 00:00:00', 'SYYYY-MM-DD	27873 YES
+	     HH24:MI:SS', 'NLS_CALENDAR=GREGORIA
+
+SYS_P376     TO_DATE(' 2026-07-01 00:00:00', 'SYYYY-MM-DD	26974 YES
+	     HH24:MI:SS', 'NLS_CALENDAR=GREGORIA
+
+SYS_P377     TO_DATE(' 2026-08-01 00:00:00', 'SYYYY-MM-DD	27874 YES
+	     HH24:MI:SS', 'NLS_CALENDAR=GREGORIA
+
+SYS_P378     TO_DATE(' 2026-09-01 00:00:00', 'SYYYY-MM-DD	27873 YES
+	     HH24:MI:SS', 'NLS_CALENDAR=GREGORIA
+
+SYS_P379     TO_DATE(' 2026-10-01 00:00:00', 'SYYYY-MM-DD	26975 YES
+	     HH24:MI:SS', 'NLS_CALENDAR=GREGORIA
+
+SYS_P368     TO_DATE(' 2026-11-01 00:00:00', 'SYYYY-MM-DD	27875 YES
+	     HH24:MI:SS', 'NLS_CALENDAR=GREGORIA
+
+SYS_P369     TO_DATE(' 2026-12-01 00:00:00', 'SYYYY-MM-DD	26978 YES
+	     HH24:MI:SS', 'NLS_CALENDAR=GREGORIA
+
+SYS_P370     TO_DATE(' 2027-01-01 00:00:00', 'SYYYY-MM-DD	    5 YES
+	     HH24:MI:SS', 'NLS_CALENDAR=GREGORIA
+
+
+13 rows selected.
+
+=== 4) Acceso directo a un fragmento ===
+
+FILAS_P_LIMA
+------------
+       75417
+
+
+FILAS_OCTUBRE
+-------------
+	27875
+
+=== 5) Poda de particiones: PARTITION LIST SINGLE ===
+
+Explained.
+
+
+PLAN_TABLE_OUTPUT
+------------------------------------------------------------------------------------------------------------------------------------------------------
+Plan hash value: 2168646028
+
+---------------------------------------------------------------------
+| Id  | Operation	       | Name		    | Pstart| Pstop |
+---------------------------------------------------------------------
+|   0 | SELECT STATEMENT       |		    |	    |	    |
+|   1 |  SORT AGGREGATE        |		    |	    |	    |
+|   2 |   PARTITION LIST SINGLE|		    |	KEY |	KEY |
+|   3 |    TABLE ACCESS FULL   | VENTAS_CONCILIADAS |	  3 |	  3 |
+---------------------------------------------------------------------
+
+10 rows selected.
+
+=== 6) Poda de particiones: PARTITION RANGE SINGLE (solo octubre) ===
+
+Explained.
+
+
+PLAN_TABLE_OUTPUT
+------------------------------------------------------------------------------------------------------------------------------------------------------
+Plan hash value: 2543226034
+
+----------------------------------------------------------------------
+| Id  | Operation		| Name		     | Pstart| Pstop |
+----------------------------------------------------------------------
+|   0 | SELECT STATEMENT	|		     |	     |	     |
+|   1 |  SORT AGGREGATE 	|		     |	     |	     |
+|   2 |   PARTITION RANGE SINGLE|		     |	  11 |	  11 |
+|   3 |    INDEX FAST FULL SCAN | IDX_COMP_ORG_FECHA |	  11 |	  11 |
+----------------------------------------------------------------------
+
+10 rows selected.
+
+=== 7) Creacion automatica de un fragmento nuevo (INTERVAL) ===
+
+PARTICIONES_ANTES
+-----------------
+	       13
+
+
+1 row created.
+
+
+Commit complete.
+
+
+PARTICIONES_DESPUES
+-------------------
+		 14
+
+
+PARTITION_NA HIGH_VALUE
+------------ ---------------------------------------------
+SYS_P384     TO_DATE(' 2027-04-01 00:00:00', 'SYYYY-MM-DD
+	     HH24:MI:SS', 'NLS_CALENDAR=GREGORIA
+
+
+
+1 row deleted.
+
+
+Commit complete.
+
+=== 8) Completitud: la suma de fragmentos = total de la tabla ===
+
+     TOTAL SUMA_FRAGMENTOS
+---------- ---------------
+    301600	    301600
+
+CODIGO_SALIDA=0
+Fri Dec  4 22:08:44 -05 2026
+[runner] duracion total: 2.6 s

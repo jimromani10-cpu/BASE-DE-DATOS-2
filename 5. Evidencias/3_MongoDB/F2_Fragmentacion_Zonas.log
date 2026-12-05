@@ -1,0 +1,75 @@
+Sat Dec  5 03:13:54 UTC 2026
+=== 1) Zonas: cada shard atiende un grupo de regiones ===
+=== 2) Carga de 4 000 lecturas (1 000 por macro-region) ===
+=== 3) Definicion de fragmentos (zonas y rangos) ===
+{
+  min: {
+    macro_region: 'CENTRO_ORIENTE',
+    id_evento: MinKey()
+  },
+  max: {
+    macro_region: 'CENTRO_ORIENTE',
+    id_evento: MaxKey()
+  },
+  tag: 'ZONA_REGIONES'
+}
+{
+  min: {
+    macro_region: 'LIMA',
+    id_evento: MinKey()
+  },
+  max: {
+    macro_region: 'LIMA',
+    id_evento: MaxKey()
+  },
+  tag: 'ZONA_LIMA'
+}
+{
+  min: {
+    macro_region: 'NORTE',
+    id_evento: MinKey()
+  },
+  max: {
+    macro_region: 'NORTE',
+    id_evento: MaxKey()
+  },
+  tag: 'ZONA_REGIONES'
+}
+{
+  min: {
+    macro_region: 'SUR',
+    id_evento: MinKey()
+  },
+  max: {
+    macro_region: 'SUR',
+    id_evento: MaxKey()
+  },
+  tag: 'ZONA_REGIONES'
+}
+=== 4) Distribucion de documentos por fragmento ===
+{
+  _id: 'CENTRO_ORIENTE',
+  documentos: 1000
+}
+{
+  _id: 'LIMA',
+  documentos: 1000
+}
+{
+  _id: 'NORTE',
+  documentos: 1000
+}
+{
+  _id: 'SUR',
+  documentos: 1000
+}
+=== 5) Consulta dirigida a UN fragmento (SINGLE_SHARD) ===
+Etapa ganadora: SINGLE_SHARD | shards consultados: rs_regiones
+=== 6) Consulta global (SHARD_MERGE: reconstruye la coleccion completa) ===
+Etapa ganadora: SHARD_MERGE | shards consultados: rs_lima, rs_regiones
+=== 7) Verificacion directa en cada shard ===
+  shard-lima:27017 -> [{"_id":"LIMA","n":1000}]
+  shard-regiones:27017 -> [{"_id":"CENTRO_ORIENTE","n":1000},{"_id":"NORTE","n":1000},{"_id":"SUR","n":1000}]
+CODIGO_SALIDA=0
+Sat Dec  5 03:14:01 UTC 2026
+[runner] duracion total: 7.4 s

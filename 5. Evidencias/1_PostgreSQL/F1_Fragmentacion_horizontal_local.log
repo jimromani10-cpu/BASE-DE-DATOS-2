@@ -1,0 +1,103 @@
+Fri Dec  4 10:05:23 PM -05 2026
+SET search_path TO eventope, public;
+SET
+=== 1) Definicion de fragmentos y su condicion de pertenencia ===
+SELECT c.relname                                   AS fragmento,
+       pg_get_expr(c.relpartbound, c.oid)          AS condicion_pertenencia,
+       pg_size_pretty(pg_total_relation_size(c.oid)) AS tamano
+  FROM pg_inherits i
+  JOIN pg_class c ON c.oid = i.inhrelid
+ WHERE i.inhparent = 'eventope.transaccion_compra'::regclass
+ ORDER BY c.relname;
+         fragmento          |      condicion_pertenencia       | tamano 
+----------------------------+----------------------------------+--------
+ transaccion_compra_centro  | FOR VALUES IN ('CENTRO_ORIENTE') | 23 MB
+ transaccion_compra_default | DEFAULT                          | 16 kB
+ transaccion_compra_lima    | FOR VALUES IN ('LIMA')           | 21 MB
+ transaccion_compra_norte   | FOR VALUES IN ('NORTE')          | 21 MB
+ transaccion_compra_sur     | FOR VALUES IN ('SUR')            | 21 MB
+
+=== 2) Distribucion de filas por fragmento ===
+SELECT tableoid::regclass AS fragmento, count(*) AS filas,
+       round(100.0 * count(*) / sum(count(*)) OVER (), 2) AS pct
+  FROM transaccion_compra
+ GROUP BY 1 ORDER BY 1;
+         fragmento         | filas  |  pct  
+---------------------------+--------+-------
+ transaccion_compra_lima   | 125139 | 25.01
+ transaccion_compra_norte  | 125110 | 25.00
+ transaccion_compra_sur    | 125090 | 25.00
+ transaccion_compra_centro | 125062 | 24.99
+
+=== 3) Completitud y disyuncion: cada fila esta en un solo fragmento ===
+SELECT (SELECT count(*) FROM transaccion_compra) AS total_tabla,
+       (SELECT count(*) FROM transaccion_compra_lima)
+     + (SELECT count(*) FROM transaccion_compra_norte)
+     + (SELECT count(*) FROM transaccion_compra_sur)
+     + (SELECT count(*) FROM transaccion_compra_centro)
+     + (SELECT count(*) FROM transaccion_compra_default) AS suma_fragmentos;
+ total_tabla | suma_fragmentos 
+-------------+-----------------
+      500401 |          500401
+
+=== 4) Reconstruccion: la tabla padre equivale a la UNION ALL de fragmentos ===
+EXPLAIN (COSTS OFF) SELECT count(*) FROM transaccion_compra;
+                                          QUERY PLAN                                          
+----------------------------------------------------------------------------------------------
+ Finalize Aggregate
+   ->  Gather
+         Workers Planned: 2
+         ->  Partial Aggregate
+               ->  Parallel Append
+                     ->  Parallel Seq Scan on transaccion_compra_centro transaccion_compra_1
+                     ->  Parallel Seq Scan on transaccion_compra_sur transaccion_compra_4
+                     ->  Parallel Seq Scan on transaccion_compra_lima transaccion_compra_2
+                     ->  Parallel Seq Scan on transaccion_compra_norte transaccion_compra_3
+                     ->  Parallel Seq Scan on transaccion_compra_default transaccion_compra_5
+
+=== 5) Poda de fragmentos (partition pruning): solo se lee NORTE ===
+EXPLAIN (ANALYZE, COSTS OFF, TIMING OFF)
+SELECT macro_region, count(*), sum(total)
+  FROM transaccion_compra
+ WHERE macro_region = 'NORTE'
+ GROUP BY macro_region;
+                                         QUERY PLAN                                         
+--------------------------------------------------------------------------------------------
+ GroupAggregate (actual rows=1 loops=1)
+   ->  Seq Scan on transaccion_compra_norte transaccion_compra (actual rows=125110 loops=1)
+         Filter: ((macro_region)::text = 'NORTE'::text)
+ Planning Time: 0.194 ms
+ Execution Time: 21.376 ms
+
+=== 6) Enrutamiento automatico: una compra en Cusco se guarda en el fragmento SUR ===
+SELECT z.id_zona AS zona_cusco
+  FROM zona_entrada z JOIN evento_cultural e ON e.id_evento = z.id_evento
+  JOIN recinto r ON r.id_recinto = e.id_recinto
+ WHERE r.id_region = 13 AND e.estado = 'PUBLICADO' AND z.stock_disponible > 0
+ ORDER BY z.id_zona LIMIT 1 
+CALL sp_registrar_compra(2, 19, 1, 'PLIN', NULL);
+ p_id_transaccion 
+------------------
+           500402
+
+SELECT tableoid::regclass AS fragmento, id_transaccion, macro_region, total
+  FROM transaccion_compra ORDER BY id_transaccion DESC LIMIT 1;
+       fragmento        | id_transaccion | macro_region | total  
+------------------------+----------------+--------------+--------
+ transaccion_compra_sur |         500402 | SUR          | 280.80
+
+=== 7) Fragmentacion derivada: entradas de la compra en el mismo fragmento logico ===
+SELECT e.macro_region, count(*) AS entradas
+  FROM entrada_digital e
+  JOIN transaccion_compra t USING (id_transaccion, macro_region)
+ GROUP BY e.macro_region ORDER BY 1;
+  macro_region  | entradas 
+----------------+----------
+ CENTRO_ORIENTE |      224
+ LIMA           |      281
+ NORTE          |      267
+ SUR            |      231
+
+CODIGO_SALIDA=0
+Fri Dec  4 10:05:23 PM -05 2026
+[runner] duracion total: 0.3 s

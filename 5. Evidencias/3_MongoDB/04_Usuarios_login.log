@@ -1,0 +1,49 @@
+Fri Dec  4 22:14:14 -05 2026
+=== Usuarios y roles en eventope_nosql ===
+  analista_nosql  -> rol_analista_nosql
+  app_catalogo  -> rol_app_catalogo
+  app_puerta_nosql  -> rol_dispositivo_puerta
+  app_resenas  -> rol_app_resenas
+
+--- Login: app_catalogo ---
+[
+  {
+    user: 'app_catalogo',
+    db: 'eventope_nosql'
+  }
+]
+PERMITIDO -> contar eventos: 50400
+DENEGADO (esperado) -> borrar eventos: not authorized on eventope_nosql to execute command { delete: "eventos_catalogo", deletes: [ { q: {}, limit: 0 } ], ordered: true, lsid: { id: UUID("434c690b-3d75-4400-a47f-48f24188926f") }, $clusterTime: { clusterTime: Timestamp(1796440455, 16), signature: { hash: BinData(0, C798643A98B8C48933AC1040E7F4129FA35F11B3), keyId: 7715652702788648966 } }, $db: "eventope_nosql" }
+
+--- Login: app_resenas ---
+[
+  {
+    user: 'app_resenas',
+    db: 'eventope_nosql'
+  }
+]
+PERMITIDO -> contar resenas: 100401
+DENEGADO (esperado) -> leer telemetria: not authorized on eventope_nosql to execute command { find: "telemetria_puerta", filter: {}, limit: 1, lsid: { id: UUID("c2532ea8-da27-4846-a691-c3ed9f643851") }, $clusterTime: { clusterTime: Timestamp(1796440455, 16), signature: { hash: BinData(0, C798643A98B8C48933AC1040E7F4129FA35F11B3), keyId: 7715652702788648966 } }, $db: "eventope_nosql" }
+
+--- Login: app_puerta_nosql ---
+[
+  {
+    user: 'app_puerta_nosql',
+    db: 'eventope_nosql'
+  }
+]
+PERMITIDO -> insertar lectura: true
+DENEGADO (esperado) -> leer perfiles: not authorized on eventope_nosql to execute command { find: "perfiles_asistente", filter: {}, limit: 1, lsid: { id: UUID("9cb2c1f6-3744-4929-8301-ac52a31e309c") }, $clusterTime: { clusterTime: Timestamp(1796440455, 17), signature: { hash: BinData(0, C798643A98B8C48933AC1040E7F4129FA35F11B3), keyId: 7715652702788648966 } }, $db: "eventope_nosql" }
+
+--- Login: analista_nosql ---
+[
+  {
+    user: 'analista_nosql',
+    db: 'eventope_nosql'
+  }
+]
+PERMITIDO -> contar perfiles: 100400
+DENEGADO (esperado) -> insertar resena: not authorized on eventope_nosql to execute command { insert: "resenas_evento", documents: [ { id_evento: 1, id_usuario: 1, calificacion: 5, fecha: new Date(1796440455607), _id: ObjectId('6b13818782620177774900ea') } ], ordered: true, lsid: { id: UUID("8b497537-0954-46f6-85f0-f6d6236e7ac2") }, txnNumber: 1, $clusterTime: { clusterTime: Timestamp(1796440455, 17), signature: { hash: BinData(0, C798643A98B8C48933AC1040E7F4129FA35F11B3), keyId: 7715652702788648966 } }, $db: "eventope_nosql" }
+CODIGO_SALIDA=0
+Fri Dec  4 22:14:15 -05 2026
+[runner] duracion total: 0.8 s

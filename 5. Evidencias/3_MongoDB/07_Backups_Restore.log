@@ -1,0 +1,46 @@
+Fri Dec  4 22:13:29 -05 2026
+Fri Dec  4 22:13:29 -05 2026
+=== 1) Respaldo LOGICO de la base eventope_nosql (desde un secundario) ===
+2026-12-04T22:13:29.711-0500	done dumping `eventope_nosql.v_rechazos_por_puerta` (0 documents)
+2026-12-04T22:13:29.711-0500	writing `eventope_nosql.eventos_catalogo` to "archive `/backups/mongodb/eventope_nosql_20261204_2213.archive.gz`"
+2026-12-04T22:13:30.169-0500	done dumping `eventope_nosql.resenas_evento` (100401 documents)
+2026-12-04T22:13:30.169-0500	writing `eventope_nosql.demo_indice_resultado` to "archive `/backups/mongodb/eventope_nosql_20261204_2213.archive.gz`"
+2026-12-04T22:13:30.231-0500	done dumping `eventope_nosql.eventos_catalogo` (50400 documents)
+2026-12-04T22:13:30.362-0500	done dumping `eventope_nosql.demo_indice_resultado` (4 documents)
+2026-12-04T22:13:30.422-0500	done dumping `eventope_nosql.telemetria_puerta` (200403 documents)
+2026-12-04T22:13:30.423-0500	done dumping `eventope_nosql.perfiles_asistente` (100400 documents)
+=== 2) Respaldo COMPLETO consistente con --oplog ===
+2026-12-04T22:13:30.690-0500	done dumping `eventope_nosql.resenas_evento` (100401 documents)
+2026-12-04T22:13:30.690-0500	writing `eventope_nosql.demo_indice_resultado` to `/backups/mongodb/full_20261204_2213/eventope_nosql/demo_indice_resultado.bson.gz`
+2026-12-04T22:13:30.691-0500	done dumping `eventope_nosql.demo_indice_resultado` (4 documents)
+2026-12-04T22:13:30.739-0500	done dumping `eventope_nosql.eventos_catalogo` (50400 documents)
+2026-12-04T22:13:30.873-0500	done dumping `eventope_nosql.perfiles_asistente` (100400 documents)
+2026-12-04T22:13:30.883-0500	done dumping `eventope_nosql.telemetria_puerta` (200403 documents)
+2026-12-04T22:13:30.884-0500	writing captured oplog to ``
+2026-12-04T22:13:30.885-0500		dumped 1 oplog entry
+total 25M
+-rw-r--r-- 1 root root  13M Dec  4 22:13 eventope_nosql_20261204_2213.archive.gz
+-rw-r--r-- 1 root root  13M Dec  4 22:13 eventope_nosql_ultimo.archive.gz
+drwxr-xr-x 4 root root 4.0K Dec  4 22:13 full_20261204_2213
+12M	/backups/mongodb/full_20261204_2213
+63a2a350df294b5bec599a8a4033edeaf8f9bfa29bf2ef9bd827d0620daa188d  /backups/mongodb/eventope_nosql_ultimo.archive.gz
+=== 3) PRUEBA DE RESTAURACION en la base eventope_restore ===
+{ ok: 1, dropped: 'eventope_restore' }
+2026-12-04T22:13:41.710-0500	index: &idx.IndexDocument{Options:bson.M{"2dsphereIndexVersion":3, "name":"idx_evento_ubicacion_2dsphere", "v":2}, Key:bson.D{bson.E{Key:"recinto.ubicacion", Value:"2dsphere"}}, PartialFilterExpression:(*bson.D)(nil)}
+2026-12-04T22:13:41.710-0500	index: &idx.IndexDocument{Options:bson.M{"name":"idx_evento_categoria_fecha", "v":2}, Key:bson.D{bson.E{Key:"categoria", Value:1}, bson.E{Key:"fechas.inicio", Value:1}}, PartialFilterExpression:(*bson.D)(nil)}
+2026-12-04T22:13:41.710-0500	no indexes to restore for collection `eventope_restore.v_eventos_proximos`
+2026-12-04T22:13:41.710-0500	restoring indexes for collection `eventope_restore.telemetria_puerta` from metadata
+2026-12-04T22:13:41.710-0500	index: &idx.IndexDocument{Options:bson.M{"name":"idx_tele_evento_resultado_fecha", "v":2}, Key:bson.D{bson.E{Key:"id_evento", Value:1}, bson.E{Key:"resultado", Value:1}, bson.E{Key:"fecha_hora", Value:1}}, PartialFilterExpression:(*bson.D)(nil)}
+2026-12-04T22:13:42.335-0500	451608 document(s) restored successfully. 0 document(s) failed to restore.
+=== 4) Comparacion de conteos: produccion vs restaurada ===
+eventos_catalogo       produccion=50400  restaurada=50400  OK
+perfiles_asistente     produccion=100400  restaurada=100400  OK
+resenas_evento         produccion=100401  restaurada=100401  OK
+telemetria_puerta      produccion=200403  restaurada=200403  OK
+Indices restaurados en eventos_catalogo: _id_, idx_evento_ubicacion_2dsphere, idx_evento_categoria_fecha
+=== 5) Retencion: se eliminan respaldos de mas de 14 dias ===
+Fri Dec  4 22:13:42 -05 2026
+=== FIN: respaldo y restauracion de MongoDB verificados ===
+CODIGO_SALIDA=0
+Fri Dec  4 22:13:42 -05 2026
+[runner] duracion total: 13.4 s

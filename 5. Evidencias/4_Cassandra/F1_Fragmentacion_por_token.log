@@ -1,0 +1,144 @@
+Fri Dec  4 22:28:09 -05 2026
+
+Warning: Using a password on the command line interface can be insecure.
+Recommendation: use the credentials file to securely provide the password.
+
+Warning: Timezone defined and 'pytz' module for timezone conversion not installed. Timestamps will be displayed in UTC timezone.
+
+Consistency level set to LOCAL_ONE.
+
+ id_evento | fecha      | token_fragmento
+-----------+------------+----------------------
+        36 | 2027-03-30 | -9196784015121713593
+        32 | 2027-03-18 | -9053164604430246771
+        20 | 2027-02-10 | -8588307895155094894
+        24 | 2027-02-22 | -7605360419895562391
+        10 | 2027-01-11 | -7568926570458954110
+        30 | 2027-03-12 | -7035007146353432605
+         8 | 2027-01-05 | -6984190337626912261
+        17 | 2027-02-01 | -6767099736049879062
+        21 | 2027-02-13 | -6059896606057412363
+        22 | 2027-02-16 | -5654904022816985462
+        27 | 2027-03-03 | -3845621618976462693
+        26 | 2027-02-28 | -3725723588386657437
+        39 | 2027-04-08 | -3587954688960429570
+         5 | 2026-12-27 | -2783371314697885510
+        29 | 2027-03-09 | -1951015441939669882
+
+(15 rows)
+
+ filas_rango_negativo
+----------------------
+                  180
+
+(1 rows)
+
+ filas_rango_positivo
+----------------------
+                  220
+
+(1 rows)
+
+ id_evento | fecha      | filas_en_fragmento
+-----------+------------+--------------------
+        36 | 2027-03-30 |                 10
+        32 | 2027-03-18 |                 10
+        20 | 2027-02-10 |                 10
+        24 | 2027-02-22 |                 10
+        10 | 2027-01-11 |                 10
+        30 | 2027-03-12 |                 10
+         8 | 2027-01-05 |                 10
+        17 | 2027-02-01 |                 10
+        21 | 2027-02-13 |                 10
+        22 | 2027-02-16 |                 10
+        27 | 2027-03-03 |                 10
+        26 | 2027-02-28 |                 10
+        39 | 2027-04-08 |                 10
+         5 | 2026-12-27 |                 10
+        29 | 2027-03-09 |                 10
+
+(15 rows)
+
+Warnings :
+Aggregation query used without partition key
+
+
+ id_usuario | token_fragmento      | entradas
+------------+----------------------+----------
+          1 |  6292367497774912474 |        1
+          2 | -8218881827949364593 |        1
+          3 | -8048510690352527683 |        1
+          4 |  1830508272351686621 |        1
+          5 |  4464361019114304900 |        1
+
+(5 rows)
+
+Warnings :
+Aggregation query used on multiple partition keys (IN restriction)
+
+Now Tracing is enabled
+
+ count
+-------
+    10
+
+(1 rows)
+
+Tracing session: e53a9d30-f05b-11f1-a423-6b2ced5c2690
+
+ activity                                                                                                                        | timestamp                  | source     | source_elapsed | client
+---------------------------------------------------------------------------------------------------------------------------------+----------------------------+------------+----------------+-----------
+                                                                                                              Execute CQL3 query | 2026-12-04 22:28:10.371000 | 172.20.0.2 |              0 | 127.0.0.1
+ Parsing SELECT COUNT(*) FROM lecturas_qr_por_evento WHERE id_evento = 1 AND fecha = '2026-12-15'; [Native-Transport-Requests-1] | 2026-12-04 22:28:10.372000 | 172.20.0.2 |           1397 | 127.0.0.1
+                                                                               Preparing statement [Native-Transport-Requests-1] | 2026-12-04 22:28:10.373000 | 172.20.0.2 |           1555 | 127.0.0.1
+                                                        Executing single-partition query on lecturas_qr_por_evento [ReadStage-3] | 2026-12-04 22:28:10.373001 | 172.20.0.2 |           2277 | 127.0.0.1
+                                                                                      Acquiring sstable references [ReadStage-3] | 2026-12-04 22:28:10.373002 | 172.20.0.2 |           2330 | 127.0.0.1
+                                         Skipped 0/0 non-slice-intersecting sstables, included 0 due to tombstones [ReadStage-3] | 2026-12-04 22:28:10.373003 | 172.20.0.2 |           2372 | 127.0.0.1
+                                                                         Merged data from memtables and 0 sstables [ReadStage-3] | 2026-12-04 22:28:10.373004 | 172.20.0.2 |           2437 | 127.0.0.1
+                                                                           Read 10 live rows and 0 tombstone cells [ReadStage-3] | 2026-12-04 22:28:10.373005 | 172.20.0.2 |           2463 | 127.0.0.1
+                                                                                                                Request complete | 2026-12-04 22:28:10.373635 | 172.20.0.2 |           2635 | 127.0.0.1
+
+Disabled Tracing.
+
+ keyspace_name | replication
+---------------+-------------------------------------------------------------------------------------------------------
+   eventope_ks | {'class': 'org.apache.cassandra.locator.NetworkTopologyStrategy', 'dc_lima': '1', 'dc_regiones': '1'}
+
+(1 rows)
+
+ data_center | rack  | release_version
+-------------+-------+-----------------
+     dc_lima | rack1 |          4.1.12
+
+(1 rows)
+
+ peer       | data_center | rack
+------------+-------------+-------
+ 172.20.0.3 | dc_regiones | rack1
+
+(1 rows)
+
+Datacenter: dc_lima
+==========
+Address          Rack        Status State   Load            Owns                Token                                       
+                                                                                8528249916770880759                         
+172.20.0.2       rack1       Up     Normal  160.54 KiB      100.00%             -8822452256703732567                        
+172.20.0.2       rack1       Up     Normal  160.54 KiB      100.00%             -7731155146011520307                        
+172.20.0.2       rack1       Up     Normal  160.54 KiB      100.00%             -6886778498520358550                        
+172.20.0.2       rack1       Up     Normal  160.54 KiB      100.00%             -5446510268617775310                        
+172.20.0.2       rack1       Up     Normal  160.54 KiB      100.00%             -4375009652277742498                        
+172.20.0.2       rack1       Up     Normal  160.54 KiB      100.00%             -3357158247535315482                        
+172.20.0.2       rack1       Up     Normal  160.54 KiB      100.00%             -2539486314922964688                        
+172.20.0.2       rack1       Up     Normal  160.54 KiB      100.00%             -1463730433697385148                        
+172.20.0.2       rack1       Up     Normal  160.54 KiB      100.00%             -727814740986491508                         
+172.20.0.2       rack1       Up     Normal  160.54 KiB      100.00%             351558066461110149                          
+172.20.0.2       rack1       Up     Normal  160.54 KiB      100.00%             1595078072141702121                         
+172.20.0.2       rack1       Up     Normal  160.54 KiB      100.00%             2562442315220237620                         
+172.20.0.2       rack1       Up     Normal  160.54 KiB      100.00%             4152446867734136258                         
+172.20.0.2       rack1       Up     Normal  160.54 KiB      100.00%             5771470163431179555                         
+172.20.0.2       rack1       Up     Normal  160.54 KiB      100.00%             6749615615947293631                         
+172.20.0.3
+172.20.0.2
+CODIGO_SALIDA=0
+Fri Dec  4 22:28:11 -05 2026
+[runner] duracion total: 1.7 s

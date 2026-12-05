@@ -1,0 +1,54 @@
+Fri Dec  4 22:08:08 -05 2026
+
+Index created.
+
+
+Index created.
+
+
+Index created.
+
+
+Index created.
+
+
+INDEX_NAME
+--------------------------------------------------------------------------------
+TABLE_NAME
+--------------------------------------------------------------------------------
+INDEX_TYPE		    PAR STATUS
+--------------------------- --- --------
+IDX_COMP_ORG_FECHA
+COMPROBANTE_ELECTRONICO
+NORMAL			    YES N/A
+
+IDX_LIQ_ORG_ESTADO
+LIQUIDACION_ORGANIZADOR
+NORMAL			    NO	VALID
+
+INDEX_NAME
+--------------------------------------------------------------------------------
+TABLE_NAME
+--------------------------------------------------------------------------------
+INDEX_TYPE		    PAR STATUS
+--------------------------- --- --------
+
+IDX_ORGFIN_RAZON_UPPER
+ORGANIZADOR_FIN
+FUNCTION-BASED NORMAL	    NO	VALID
+
+IDX_VENTAS_EVENTO_LIQ
+VENTAS_CONCILIADAS
+
+INDEX_NAME
+--------------------------------------------------------------------------------
+TABLE_NAME
+--------------------------------------------------------------------------------
+INDEX_TYPE		    PAR STATUS
+--------------------------- --- --------
+NORMAL			    NO	VALID
+
+
+CODIGO_SALIDA=0
+Fri Dec  4 22:08:08 -05 2026
+[runner] duracion total: 0.2 s

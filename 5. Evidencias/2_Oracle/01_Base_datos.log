@@ -1,0 +1,99 @@
+Fri Dec  4 22:08:05 -05 2026
+
+CON_NAME
+------------------------------
+XEPDB1
+DROP USER eventope_restore CASCADE
+          *
+ERROR at line 1:
+ORA-01918: user 'EVENTOPE_RESTORE' does not exist
+
+
+DROP USER eventope_fin CASCADE
+          *
+ERROR at line 1:
+ORA-01918: user 'EVENTOPE_FIN' does not exist
+
+
+DROP TABLESPACE ts_eventope_data     INCLUDING CONTENTS AND DATAFILES
+*
+ERROR at line 1:
+ORA-00959: tablespace 'TS_EVENTOPE_DATA' does not exist
+
+
+DROP TABLESPACE ts_eventope_lima     INCLUDING CONTENTS AND DATAFILES
+*
+ERROR at line 1:
+ORA-00959: tablespace 'TS_EVENTOPE_LIMA' does not exist
+
+
+DROP TABLESPACE ts_eventope_regiones INCLUDING CONTENTS AND DATAFILES
+*
+ERROR at line 1:
+ORA-00959: tablespace 'TS_EVENTOPE_REGIONES' does not exist
+
+
+
+Tablespace created.
+
+
+Tablespace created.
+
+
+Tablespace created.
+
+
+User created.
+
+
+Grant succeeded.
+
+
+Grant succeeded.
+
+
+Grant succeeded.
+
+
+Grant succeeded.
+
+
+Grant succeeded.
+
+
+Grant succeeded.
+
+
+Grant succeeded.
+
+
+Grant succeeded.
+
+
+Grant succeeded.
+
+
+Directory created.
+
+
+Grant succeeded.
+
+
+TABLESPACE_NAME 	       STATUS	 CONTENTS
+------------------------------ --------- ---------------------
+TS_EVENTOPE_DATA	       ONLINE	 PERMANENT
+TS_EVENTOPE_LIMA	       ONLINE	 PERMANENT
+TS_EVENTOPE_REGIONES	       ONLINE	 PERMANENT
+
+
+USERNAME
+--------------------------------------------------------------------------------
+DEFAULT_TABLESPACE	       ACCOUNT_STATUS
+------------------------------ --------------------------------
+EVENTOPE_FIN
+TS_EVENTOPE_DATA	       OPEN
+
+
+CODIGO_SALIDA=0
+Fri Dec  4 22:08:06 -05 2026
+[runner] duracion total: 1.3 s

@@ -1,0 +1,124 @@
+Fri Dec  4 10:05:24 PM -05 2026
+SET search_path TO eventope, public;
+SET
+DROP SCHEMA IF EXISTS distribuida CASCADE;
+psql:/tmp/s/f3.sql:15: NOTICE:  schema "distribuida" does not exist, skipping
+DROP SCHEMA
+DROP SERVER IF EXISTS srv_nodo_norte CASCADE;
+psql:/tmp/s/f3.sql:16: NOTICE:  server "srv_nodo_norte" does not exist, skipping
+DROP SERVER
+DROP SERVER IF EXISTS srv_nodo_sur CASCADE;
+psql:/tmp/s/f3.sql:17: NOTICE:  server "srv_nodo_sur" does not exist, skipping
+DROP SERVER
+CREATE SERVER srv_nodo_norte FOREIGN DATA WRAPPER postgres_fdw
+  OPTIONS (host 'pg-nodo-norte', port '5432', dbname 'eventope_frag', batch_size '500');
+CREATE SERVER
+CREATE SERVER srv_nodo_sur FOREIGN DATA WRAPPER postgres_fdw
+  OPTIONS (host 'pg-nodo-sur', port '5432', dbname 'eventope_frag', batch_size '500');
+CREATE SERVER
+CREATE USER MAPPING FOR postgres SERVER srv_nodo_norte OPTIONS (user 'postgres', password 'Admin_2026');
+CREATE USER MAPPING
+CREATE USER MAPPING FOR postgres SERVER srv_nodo_sur   OPTIONS (user 'postgres', password 'Admin_2026');
+CREATE USER MAPPING
+CREATE SCHEMA distribuida;
+CREATE SCHEMA
+CREATE TABLE distribuida.transaccion_compra_dist (
+  id_transaccion BIGINT        NOT NULL,
+  macro_region   VARCHAR(15)   NOT NULL,
+  id_usuario     BIGINT        NOT NULL,
+  id_evento      INT           NOT NULL,
+  fecha_compra   TIMESTAMPTZ   NOT NULL,
+  cantidad       SMALLINT      NOT NULL,
+  total          NUMERIC(12,2) NOT NULL,
+  medio_pago     VARCHAR(15)   NOT NULL,
+  estado         VARCHAR(10)   NOT NULL
+) PARTITION BY LIST (macro_region);
+CREATE TABLE
+CREATE TABLE distribuida.f1_lima
+  PARTITION OF distribuida.transaccion_compra_dist FOR VALUES IN ('LIMA');
+CREATE TABLE
+CREATE FOREIGN TABLE distribuida.f2_norte
+  PARTITION OF distribuida.transaccion_compra_dist FOR VALUES IN ('NORTE')
+  SERVER srv_nodo_norte OPTIONS (schema_name 'public', table_name 'trx_norte');
+CREATE FOREIGN TABLE
+CREATE FOREIGN TABLE distribuida.f3_sur
+  PARTITION OF distribuida.transaccion_compra_dist FOR VALUES IN ('SUR')
+  SERVER srv_nodo_sur OPTIONS (schema_name 'public', table_name 'trx_sur');
+CREATE FOREIGN TABLE
+CREATE FOREIGN TABLE distribuida.f4_centro
+  PARTITION OF distribuida.transaccion_compra_dist FOR VALUES IN ('CENTRO_ORIENTE')
+  SERVER srv_nodo_sur OPTIONS (schema_name 'public', table_name 'trx_centro');
+CREATE FOREIGN TABLE
+=== Carga: las compras de negocio (PARTE A) se enrutan a su nodo ===
+INSERT INTO distribuida.transaccion_compra_dist
+SELECT t.id_transaccion, t.macro_region, t.id_usuario, t.id_evento, t.fecha_compra,
+       t.cantidad, t.total, t.medio_pago, t.estado
+  FROM eventope.transaccion_compra t
+  JOIN eventope.usuario u ON u.id_usuario = t.id_usuario
+ WHERE u.email LIKE '%@correo.eventope.test';
+INSERT 0 2393
+=== Distribucion de filas por fragmento y nodo ===
+SELECT c.relname AS fragmento,
+       CASE c.relkind WHEN 'f' THEN fs.srvname ELSE 'pg-primary (local)' END AS ubicacion,
+       pg_get_expr(c.relpartbound, c.oid) AS condicion
+  FROM pg_inherits i
+  JOIN pg_class c ON c.oid = i.inhrelid
+  LEFT JOIN pg_foreign_table ft ON ft.ftrelid = c.oid
+  LEFT JOIN pg_foreign_server fs ON fs.oid = ft.ftserver
+ WHERE i.inhparent = 'distribuida.transaccion_compra_dist'::regclass
+ ORDER BY 1;
+ fragmento |     ubicacion      |            condicion             
+-----------+--------------------+----------------------------------
+ f1_lima   | pg-primary (local) | FOR VALUES IN ('LIMA')
+ f2_norte  | srv_nodo_norte     | FOR VALUES IN ('NORTE')
+ f3_sur    | srv_nodo_sur       | FOR VALUES IN ('SUR')
+ f4_centro | srv_nodo_sur       | FOR VALUES IN ('CENTRO_ORIENTE')
+
+SELECT tableoid::regclass AS fragmento, count(*) AS filas, sum(total) AS monto
+  FROM distribuida.transaccion_compra_dist GROUP BY 1 ORDER BY 1;
+       fragmento       | filas |   monto   
+-----------------------+-------+-----------
+ distribuida.f1_lima   |   618 | 242268.70
+ distribuida.f2_norte  |   597 | 203110.40
+ distribuida.f3_sur    |   586 | 294138.50
+ distribuida.f4_centro |   592 | 270476.20
+
+=== Consulta localizada: solo viaja al nodo SUR (Foreign Scan + Remote SQL) ===
+EXPLAIN (VERBOSE, COSTS OFF)
+SELECT count(*), sum(total) FROM distribuida.transaccion_compra_dist WHERE macro_region = 'SUR';
+                                     QUERY PLAN                                      
+-------------------------------------------------------------------------------------
+ Aggregate
+   Output: count(*), sum(transaccion_compra_dist.total)
+   ->  Foreign Scan on distribuida.f3_sur transaccion_compra_dist
+         Output: transaccion_compra_dist.total
+         Remote SQL: SELECT total FROM public.trx_sur WHERE ((macro_region = 'SUR'))
+
+SELECT count(*) AS compras_sur, sum(total) AS monto_sur
+  FROM distribuida.transaccion_compra_dist WHERE macro_region = 'SUR';
+ compras_sur | monto_sur 
+-------------+-----------
+         586 | 294138.50
+
+=== Consulta global: reconstruye la relacion con los 4 fragmentos ===
+SELECT macro_region, count(*) AS compras, sum(total) AS monto
+  FROM distribuida.transaccion_compra_dist GROUP BY macro_region ORDER BY 1;
+  macro_region  | compras |   monto   
+----------------+---------+-----------
+ CENTRO_ORIENTE |     592 | 270476.20
+ LIMA           |     618 | 242268.70
+ NORTE          |     597 | 203110.40
+ SUR            |     586 | 294138.50
+
+=== Insercion transparente: una compra NORTE se guarda en pg-nodo-norte ===
+INSERT INTO distribuida.transaccion_compra_dist
+VALUES (999001, 'NORTE', 1, 4, now(), 2, 320.00, 'YAPE', 'PAGADA');
+INSERT 0 1
+SELECT * FROM distribuida.f2_norte WHERE id_transaccion = 999001;
+ id_transaccion | macro_region | id_usuario | id_evento |         fecha_compra          | cantidad | total  | medio_pago | estado 
+----------------+--------------+------------+-----------+-------------------------------+----------+--------+------------+--------
+         999001 | NORTE        |          1 |         4 | 2026-12-04 22:05:24.198877-05 |        2 | 320.00 | YAPE       | PAGADA
+
+CODIGO_SALIDA=0
+Fri Dec  4 10:05:24 PM -05 2026
+[runner] duracion total: 0.2 s
