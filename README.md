@@ -10,6 +10,28 @@
 | 3 | PAICO LAZARO, SAMUEL JESUS |
 | 4 | CURI MAYTA, CARSON JOSE |
 
+**Docente:** BUSTAMANTE ROMERO, JOSE
+
+## ENTREGA FINAL PARA EVALUACIÓN
+
+La entrega empaquetada está en la carpeta **[`0. ENTREGA_FINAL`](0.%20ENTREGA_FINAL)**:
+
+| Archivo | Tamaño aprox. | Contenido |
+|---|---|---|
+| `EventoPe_BD2_Entregable_Final.zip` | ~55 MB | Entrega completa: informe, anexos, scripts, diagramas, respaldos y evidencias |
+| `EventoPe_BD2_Entregable_Ligero.zip` | < 30 MB | Misma entrega sin los archivos de respaldo pesados (`.dump`, `.archive.gz`), para subir a la plataforma del curso |
+
+| Criterio de la rúbrica | Ubicación |
+|---|---|
+| Informe final (Word y PDF) | `1. Informe_Base_Datos.docx` / `1. Informe_Base_Datos.pdf` |
+| Project Charter y cronograma | `2. Anexos/2.1 Project_Charter.docx` |
+| Diccionario de datos | `2. Anexos/2.2 Diccionario_datos.xlsx` |
+| Diagrama de arquitectura (Docker, sin AWS) | `3. Scripts/DiagramaArquitectura.jpg` |
+| Esquema de fragmentación | `3. Scripts/DiagramaFragmentacion.jpg` |
+| Diagramas lógicos (PostgreSQL, Oracle, MongoDB, Cassandra) | `3. Scripts/3.1 … 3.4/DiagramaLogico.jpg` |
+| Scripts SQL / NoSQL, fragmentación, replicación, Hadoop y ETL | `3. Scripts/` |
+| Respaldos y restauración | `4. Backups/` y `5. Evidencias/*/07_*`, `09_*` |
+| Evidencias de ejecución (índices ANTES/DESPUÉS, usuarios, réplicas) | `5. Evidencias/` |
 > **Todos los datos de prueba son FICTICIOS**: DNI `9000xxxx`, correos `@correo.eventope.test`,
 > teléfonos `900xxxxxx`, RUC `2099900xxxx`, CCI `0029990000…`. No corresponden a personas ni empresas reales.
 
