@@ -24,6 +24,7 @@ services:
     container_name: datanode
     hostname: datanode
     command: ["hdfs", "datanode"]
+    ports: ["9864:9864"]   # WebHDFS: vista previa de archivos desde el navegador
     env_file: [./config]
     depends_on: [namenode]
 
